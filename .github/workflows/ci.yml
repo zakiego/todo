@@ -35,7 +35,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # worker-configuration.d.ts is generated, not committed.
+      # worker-configuration.d.ts is generated, not committed. `wrangler types`
+      # reads secret names from .dev.vars, so give it placeholder values.
+      - run: printf 'BETTER_AUTH_URL=ci\nBETTER_AUTH_SECRET=ci\n' > .dev.vars
+
       - run: pnpm cf-typegen
 
       - run: pnpm check
