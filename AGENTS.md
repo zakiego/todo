@@ -14,7 +14,8 @@ row scoped by `user_id`; tasks group into projects or the Inbox. The human-facin
 - `src/lib/`: code shared by client and server, mostly pure and tested. `src/hooks/`: React hooks.
 - `src/db/schema.ts` and `drizzle/migrations/`: the D1 schema and its generated migrations.
 - `src/worker.ts`: the Worker entry (fetch, legacy redirects, cron). `src/sw.js`: the service worker.
-- `apps/site/`: the landing page and docs (Next.js + Fumadocs), and the changelog.
+- `apps/site/`: the docs (Next.js + Fumadocs) and the changelog. The landing page at `/` is the app's own
+  (`src/screens/Welcome.tsx`).
 - `docs/style/`: the shared writing, code, UI and git rules. `scripts/`: dev, token, release and style scripts.
 
 ## Rules

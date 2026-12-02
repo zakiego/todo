@@ -1,0 +1,103 @@
+/* Todo's look for the stageshow kit, taken from src/styles/app.css: warm
+   paper, ink, one amber, Inter with JetBrains Mono for numerals. Light by
+   default; a `.dark` ancestor (the app's own dark class on <html>) switches
+   every stage to the true-black theme with no flash, since it's all CSS. */
+.look-todo .ss-stage {
+  --ss-canvas: oklch(97.6% 0.006 85);
+  --ss-surface: oklch(98.8% 0.005 85);
+  --ss-chrome: oklch(97.6% 0.006 85);
+  --ss-raised: oklch(100% 0 0);
+  --ss-well: oklch(96.2% 0.006 85);
+  --ss-fill: oklch(93% 0.006 85);
+
+  --ss-ink-1: oklch(20% 0.012 60 / 0.045);
+  --ss-ink-2: oklch(20% 0.012 60 / 0.065);
+  --ss-ink-3: oklch(20% 0.012 60 / 0.085);
+  --ss-ink-4: oklch(20% 0.012 60 / 0.11);
+  --ss-ink-5: oklch(20% 0.012 60 / 0.16);
+
+  --ss-line: oklch(92% 0.006 85);
+  --ss-line-faint: oklch(94.5% 0.006 85);
+
+  --ss-text-strong: oklch(20% 0.012 60);
+  --ss-text: oklch(52% 0.012 60);
+  --ss-text-faint: oklch(62% 0.01 60);
+  --ss-icon: oklch(48% 0.012 60);
+  --ss-icon-faint: oklch(78% 0.008 70);
+
+  --ss-accent: oklch(72% 0.15 66);
+  --ss-accent-soft: oklch(72% 0.15 66 / 0.14);
+  --ss-accent-text: oklch(50% 0.13 60);
+
+  --ss-font: 'Inter Variable', 'Inter', -apple-system, system-ui, sans-serif;
+  --ss-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --ss-radius-sm: 8px;
+  --ss-radius-md: 11px;
+  --ss-radius-lg: 14px;
+  --ss-radius-window: 14px;
+
+  --ss-shadow-hero: 0 0 0 1px oklch(20% 0.012 60 / 0.07), 0 30px 60px -18px oklch(30% 0.03 60 / 0.22), 0 14px 28px -16px oklch(20% 0.012 60 / 0.18);
+  --ss-shadow-satellite: 0 0 0 1px oklch(20% 0.012 60 / 0.06), 0 16px 34px -10px oklch(30% 0.03 60 / 0.24), 0 4px 10px -4px oklch(20% 0.012 60 / 0.1);
+  --ss-shadow-float: 0 0 0 1px oklch(20% 0.012 60 / 0.07), 0 12px 32px oklch(20% 0.012 60 / 0.12), 0 4px 12px oklch(20% 0.012 60 / 0.06);
+
+  /* Todo's own roles, for what the kit has no token for */
+  --o-primary: oklch(24% 0.014 60);
+  --o-primary-fg: oklch(98.5% 0.003 85);
+  --o-accent: oklch(95.5% 0.006 85);
+  --o-today: oklch(72% 0.15 66);
+  --o-later: oklch(64% 0.14 156);
+  --o-in-progress: oklch(78% 0.17 95);
+  --o-prio-high: oklch(58% 0.2 27);
+  --o-prio-medium: oklch(70% 0.16 68);
+  --o-check: oklch(52% 0.012 60 / 0.4);
+  --o-focus-track: oklch(92.5% 0.006 85);
+  --o-scrim: oklch(20% 0.012 60 / 0.08);
+
+  font-family: var(--ss-font);
+}
+
+.dark .look-todo .ss-stage {
+  --ss-canvas: oklch(17% 0.005 75);
+  --ss-surface: oklch(15.5% 0.005 75);
+  --ss-chrome: oklch(17% 0.005 75);
+  --ss-raised: oklch(19.5% 0.006 75);
+  --ss-well: oklch(13% 0.005 75);
+  --ss-fill: oklch(25% 0.006 75);
+
+  --ss-ink-1: oklch(96% 0.004 85 / 0.05);
+  --ss-ink-2: oklch(96% 0.004 85 / 0.07);
+  --ss-ink-3: oklch(96% 0.004 85 / 0.1);
+  --ss-ink-4: oklch(96% 0.004 85 / 0.13);
+  --ss-ink-5: oklch(96% 0.004 85 / 0.2);
+
+  --ss-line: oklch(27% 0.006 75);
+  --ss-line-faint: oklch(22% 0.006 75);
+
+  --ss-text-strong: oklch(96% 0.004 85);
+  --ss-text: oklch(66% 0.008 80);
+  --ss-text-faint: oklch(54% 0.008 80);
+  --ss-icon: oklch(70% 0.008 80);
+  --ss-icon-faint: oklch(40% 0.006 75);
+
+  --ss-accent: oklch(77% 0.14 66);
+  --ss-accent-soft: oklch(77% 0.14 66 / 0.18);
+  --ss-accent-text: oklch(80% 0.13 66);
+
+  --ss-shadow-hero: 0 0 0 1px oklch(96% 0.004 85 / 0.08), 0 30px 60px -12px oklch(0% 0 0 / 0.6);
+  --ss-shadow-satellite: 0 0 0 1px oklch(96% 0.004 85 / 0.1), 0 14px 32px -8px oklch(0% 0 0 / 0.7), 0 4px 10px -4px oklch(0% 0 0 / 0.5);
+  --ss-shadow-float: 0 0 0 1px oklch(96% 0.004 85 / 0.1), 0 4px 16px oklch(0% 0 0 / 0.4), 0 12px 32px oklch(0% 0 0 / 0.3);
+  --ss-shadow-window: 0 0 0 1px oklch(96% 0.004 85 / 0.08), 0 4px 16px oklch(0% 0 0 / 0.4);
+
+  --o-primary: oklch(96% 0.004 85);
+  --o-primary-fg: oklch(20% 0.006 75);
+  --o-accent: oklch(25% 0.006 75);
+  --o-today: oklch(78% 0.14 66);
+  --o-later: oklch(72% 0.13 156);
+  --o-in-progress: oklch(84% 0.16 97);
+  --o-prio-high: oklch(68% 0.19 27);
+  --o-prio-medium: oklch(78% 0.15 70);
+  --o-check: oklch(66% 0.008 80 / 0.45);
+  --o-focus-track: oklch(25% 0.006 75);
+  --o-scrim: oklch(0% 0 0 / 0.3);
+}
