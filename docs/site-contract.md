@@ -16,7 +16,7 @@ Primary task: understand in one screen what Todo does, then read the docs or ope
 
 ## Landing page shape
 
-- Hero: the "Experimental" tag, the headline, one sentence, "Read the docs" (primary) and "Open the app" (to `/app`), then the Today screenshot in a framed stage with its caption. A phone gets the phone screenshot, narrow enough that it and its caption fit in one screen.
+- Hero: the headline, one sentence, "Read the docs" (primary) and "Open the app" (to `/app`), then the Today screenshot in a framed stage with its caption. A phone gets the phone screenshot, narrow enough that it and its caption fit in one screen.
 - Two middle sections with a two-tone heading and three cards each, every card linking to the docs page that explains it: quick add, Focus and notes, then the assistant, MCP and REST, and deployment.
 - A closing line with the docs and app pills at 44px.
 - The footer: the domain, who built it, then Docs, Changelog, GitHub and `llms.txt`.
@@ -33,7 +33,7 @@ Follows `docs/style/ui.md` for the frame, type, controls, header, footer, motion
 
 - Colors are the app's, not the shared dark neutrals: warm paper (`oklch(98.8% 0.005 85)`) in light and a warm near-black (`oklch(15.5% 0.005 75)`) at night, from `src/styles/app.css`, so the site and the app read as one product.
 - The landing page isn't part of the site. It's the app's own route (`src/screens/Welcome.tsx`, served at `/`), with live stageshow demos drawn from the app's components, so it follows the app's theme. The site is the docs at `/docs`, and `scripts/merge-site.mjs` refuses a site build that ships its own `/index.html`.
-- One accent hue: the app's amber (`--brand`), for the focus ring and text selection only. The "Experimental" dot is amber too.
+- One accent hue: the app's amber (`--brand`), for the focus ring and text selection only.
 - Mark: the app's icon (`public/favicon.svg`), an amber dot on an ink tile. The tile stays ink in both themes.
 - Mono face: JetBrains Mono, the app's mono, in place of Geist Mono.
 - Social cards are on the warm paper, like the app's own `og.png`, and live under `/og/` so they don't collide with it.

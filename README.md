@@ -4,9 +4,6 @@ A calm, mobile-first to-do app that understands what you type. Write "Call mom t
 
 [Website](https://todo.zakiego.com) · [Docs](https://todo.zakiego.com/docs) · [Changelog](https://todo.zakiego.com/docs/changelog)
 
-> [!NOTE]
-> Todo is experimental and still early. Things may change between releases, and the data format may move with them, so keep a backup of anything you care about.
-
 ![The Todo social card: quick add turning a typed sentence into a task with its date, time, tag and priority](public/og.png)
 
 I built it as my own daily to-do list: one place for tasks, a focus timer and notes, on my phone and my laptop, that Claude can work with too. It runs in production at https://todo.zakiego.com (sign-up is closed there; deploy your own to use it).
