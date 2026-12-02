@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Copies the site's static export (apps/site/out, the landing page at / and the
-// docs at /docs) into the app's client build (dist/client), so the one Worker
-// serves both. Static assets answer first, so `/` and `/docs/*` never reach
-// the app, and everything else (/app, /api, /login) falls through to it.
+// Copies the site's static export (apps/site/out, the docs at /docs) into the
+// app's client build (dist/client), so the one Worker serves both. Static
+// assets answer first, so `/docs/*` never reaches the app, and everything else
+// (the landing page at /, /app, /api, /login) falls through to it. The site
+// must not ship a root index.html, or it would hide the app's landing page.
 //
 // Runs after `vite build` (see the root `build` script). A file the app's build
 // already has is a collision: it fails the build rather than let one side
@@ -23,6 +24,10 @@ function files(dir) {
     const path = join(dir, name)
     return statSync(path).isDirectory() ? files(path) : [path]
   })
+}
+
+if (existsSync(join(site, 'index.html'))) {
+  throw new Error('apps/site/out/index.html would replace the landing page at /, which is the app\'s own (src/screens/Welcome.tsx).')
 }
 
 const all = files(site)

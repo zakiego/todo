@@ -1,0 +1,251 @@
+/* A feature tile: the stage is the tile (a warm well), the window pinned a
+   gutter from the top and left, running off the right and bottom. */
+.of {
+  & .ss-stage {
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--ss-well);
+  }
+
+  .of-win {
+    position: absolute;
+    top: 32px;
+    left: 32px;
+    width: 600px;
+    height: 460px;
+    box-shadow: var(--ss-shadow-hero);
+  }
+
+  .of-win .ss-window__body {
+    background: var(--ss-surface);
+  }
+
+  .of-body {
+    display: flex;
+    height: 100%;
+  }
+
+  .of-timer {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 18px;
+    align-items: center;
+    width: 268px;
+    padding: 28px 20px;
+  }
+
+  .of-task {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    max-width: 100%;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--o-accent);
+  }
+
+  .of-task__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--o-in-progress);
+  }
+
+  .of-task__name {
+    color: var(--ss-text-strong);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .of-ring {
+    position: relative;
+    width: 196px;
+    height: 196px;
+  }
+
+  .of-ring svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    rotate: -90deg;
+  }
+
+  .of-ring circle {
+    fill: none;
+    stroke-width: 8;
+  }
+
+  .of-ring__track { stroke: var(--o-focus-track); }
+
+  .of-ring__arc {
+    stroke: var(--o-in-progress);
+    stroke-linecap: round;
+  }
+
+  .of-ring__center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .of-digits {
+    color: var(--ss-text-strong);
+    font-family: var(--ss-mono);
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-box: trim-both cap alphabetic;
+  }
+
+  .of-caption {
+    color: var(--ss-text);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .of-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .of-btn {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    height: 34px;
+    padding: 0 14px 0 12px;
+    border-radius: var(--ss-radius-md);
+    background: var(--o-primary);
+    color: var(--o-primary-fg);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .of-btn--quiet {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--ss-line);
+    color: var(--ss-text-strong);
+  }
+
+  /* The scratchpad, docked on the right as it is on desktop */
+  .of-pad {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: 16px 20px;
+    border-left: 1px solid var(--ss-line);
+    background: var(--ss-raised);
+  }
+
+  .of-pad__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .of-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--o-accent);
+  }
+
+  .of-tab {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 7px;
+    color: var(--ss-text);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .of-tab[data-on] {
+    background: var(--ss-raised);
+    box-shadow: 0 1px 2px oklch(20% 0.012 60 / 0.08);
+    color: var(--ss-text-strong);
+  }
+
+  .of-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .of-line {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 26px;
+  }
+
+  .of-line__text {
+    color: var(--ss-text-strong);
+    font-size: 13px;
+  }
+
+  .of-line[data-state='done'] .of-line__text {
+    color: var(--ss-text-faint);
+    text-decoration: line-through;
+  }
+
+  /* The pad's checkboxes: TaskCheckbox's round look at 16px */
+  .of-box {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--o-check);
+    border-radius: 999px;
+    color: var(--o-primary-fg);
+  }
+
+  .of-box[data-state='done'] {
+    border-color: var(--o-primary);
+    background: var(--o-primary);
+  }
+
+  .of-box[data-state='doing'] { border-color: var(--o-in-progress); }
+
+  .of-box__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--o-in-progress);
+  }
+
+  .of-bullet {
+    flex: none;
+    width: 5px;
+    height: 5px;
+    margin: 0 5.5px;
+    border-radius: 999px;
+    background: var(--ss-text-faint);
+  }
+
+  /* Phone column: the timer alone, centered, the window off the bottom */
+  & .ss-stage[data-layout='compact'] .of-win {
+    top: 24px;
+    left: 24px;
+    width: 310px;
+  }
+  & .ss-stage[data-layout='compact'] .of-timer { width: 100%; padding: 22px 20px; }
+  /* Small enough to sit whole above the crop, with the window running on below it */
+  & .ss-stage[data-layout='compact'] .of-ring { width: 160px; height: 160px; }
+  & .ss-stage[data-layout='compact'] .of-digits { font-size: 32px; }
+}
