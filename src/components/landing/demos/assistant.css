@@ -1,0 +1,236 @@
+/* A feature tile: Today and the assistant docked beside it, as on desktop.
+   The window is centered a gutter in from each side and runs off the bottom,
+   just under the composer. */
+.oa {
+  & .ss-stage {
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--ss-well);
+  }
+
+  .oa-win {
+    position: absolute;
+    top: 32px;
+    left: 32px;
+    width: 496px;
+    height: 372px;
+    box-shadow: var(--ss-shadow-hero);
+  }
+
+  .oa-win .ss-window__body { background: var(--ss-surface); }
+
+  .oa-body {
+    display: flex;
+    height: 100%;
+  }
+
+  .oa-list {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 16px;
+    width: 216px;
+    padding: 20px 8px 20px 10px;
+  }
+
+  .oa-list .o-row__title,
+  .oa-card .o-row__title { font-size: 13px; }
+
+  /* A placeholder row at the list's pitch: a ring where the checkbox is */
+  .oa-filler {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    height: 40px;
+    padding: 0 10px;
+  }
+
+  .oa-filler__ring {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--ss-ink-3);
+    border-radius: 999px;
+  }
+
+  .oa-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    padding: 14px 0 6px;
+  }
+
+  .oa-empty__icon { color: var(--ss-accent); }
+
+  .oa-empty__title {
+    color: var(--ss-text-strong);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .oa-chat {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    padding-bottom: 72px;
+    border-left: 1px solid var(--ss-line);
+    background: var(--ss-raised);
+  }
+
+  .oa-chat__head {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--ss-line-faint);
+  }
+
+  .oa-chat__title {
+    color: var(--ss-text-strong);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .oa-thread {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    min-height: 0;
+    padding: 12px 16px;
+    overflow: hidden;
+    /* The earlier turn leaves through a soft edge as the new one pushes it up */
+    mask-image: linear-gradient(to bottom, transparent, #000 32px);
+  }
+
+  .oa-past {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .oa-past__q { align-self: flex-end; }
+
+  .oa-ask {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .oa-ask .ss-text {
+    max-width: 86%;
+    padding: 8px 12px;
+    border-radius: 16px;
+    background: var(--o-accent);
+    color: var(--ss-text-strong);
+    font-size: 13px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .oa-trace {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--ss-text);
+    font-size: 12.5px;
+  }
+
+  .oa-trace__icon { color: var(--ss-text); }
+
+  .oa-answer {
+    color: var(--ss-text-strong);
+    font-size: 13px;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  /* The composer: the panel's rounded input with its send button */
+  .oa-composer {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0 12px;
+    padding: 6px 6px 6px 14px;
+    border-radius: 16px;
+    box-shadow: inset 0 0 0 1px var(--ss-line);
+    transition: box-shadow 0.15s ease;
+  }
+
+  .oa-composer[data-focus] { box-shadow: inset 0 0 0 1px var(--ss-text-faint); }
+
+  .oa-composer__text {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ss-text-strong);
+    font-size: 13px;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+
+  .oa-composer__placeholder { color: var(--ss-text-faint); }
+
+  .oa-caret {
+    flex: none;
+    width: 1.5px;
+    height: 16px;
+    margin-left: 1px;
+    background: var(--ss-accent);
+    animation: oa-blink 1.06s steps(1) infinite;
+  }
+
+  .oa-caret[data-solid] { animation: none; }
+
+  .oa-send {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--ss-ink-2);
+    color: var(--ss-text-faint);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .oa-send[data-ready] {
+    background: var(--o-primary);
+    color: var(--o-primary-fg);
+  }
+
+  /* Phone: one card, Today over the conversation, running off the bottom */
+  .oa-card {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    display: flex;
+    flex-direction: column;
+    width: 310px;
+    height: 420px;
+    border-radius: var(--ss-radius-window);
+    background: var(--ss-surface);
+    box-shadow: var(--ss-shadow-hero);
+  }
+
+  .oa-card__list { padding: 16px 8px 10px 10px; }
+
+  .oa-card__chat {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--ss-line);
+    background: var(--ss-raised);
+  }
+}
+
+@keyframes oa-blink {
+  50% { opacity: 0; }
+}
