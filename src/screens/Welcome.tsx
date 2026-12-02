@@ -115,10 +115,6 @@ export function Welcome({ signedIn, signupOpen }: { signedIn: boolean; signupOpe
 
       <main>
         <section aria-labelledby="hero-title" className="mx-auto max-w-6xl px-4 pt-8 sm:px-8 sm:pt-12">
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm text-muted-foreground">
-            <span aria-hidden className="size-2 rounded-full bg-brand" />
-            Experimental
-          </p>
           <h1 id="hero-title" className="max-w-3xl text-4xl leading-[1.08] font-bold tracking-[-0.03em] text-balance sm:text-6xl">
             Write tasks the way you’d say them
           </h1>
