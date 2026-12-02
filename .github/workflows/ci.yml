@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# A newer push to the same branch or PR replaces the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Runners: the repo variable RUNS_ON (a JSON string or array, e.g.
+# '["self-hosted","linux","arm64"]') picks the runner for pushes and
+# same-repo pull requests. Pull requests from forks never get it: they run
+# untrusted code, so they always go to GitHub-hosted runners. Without
+# RUNS_ON everything runs on ubuntu-latest.
+jobs:
+  # The app and its Worker: typecheck, tests and the production build.
+  verify:
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON(vars.RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # pnpm's version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # worker-configuration.d.ts is generated, not committed.
+      - run: pnpm cf-typegen
+
+      - run: pnpm check
+
+      - run: pnpm test
+
+      - run: pnpm build
+
+  style:
+    name: Style
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON(vars.RUNS_ON || '"ubuntu-latest"') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: bash scripts/check-style.test.sh
+      - name: Writing rules
+        env:
+          STYLE_COMMITS: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || '' }}
+          PR_TITLE: ${{ github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.title || '' }}
+          PR_BODY: ${{ github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.body || '' }}
+        run: bash scripts/check-style.sh
+      - run: node scripts/release.ts check

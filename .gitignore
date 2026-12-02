@@ -1,0 +1,32 @@
+# deps
+node_modules/
+
+# build output
+dist/
+.output/
+.vinxi/
+.tanstack/
+
+# cloudflare / wrangler local state (D1, KV, R2 per-workspace)
+.wrangler/
+
+# generated cloudflare env types (run `pnpm cf-typegen`)
+worker-configuration.d.ts
+
+# local secrets
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# misc
+*.local
+.DS_Store
+*.log
+
+# the public site (apps/site)
+.next/
+.source/
+apps/site/out/
+next-env.d.ts
+*.tsbuildinfo

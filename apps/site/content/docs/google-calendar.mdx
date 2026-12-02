@@ -1,0 +1,25 @@
+---
+title: Google Calendar
+description: Show the day's Google Calendar events on Today.
+---
+
+Without these keys the app runs fine and Settings says the calendar isn't set up.
+
+1. In Google Cloud Console, enable the **Google Calendar API** and create an **OAuth client ID** of type
+   Web application.
+2. Add the redirect URI `https://<your domain>/api/auth/callback/google` (and
+   `http://localhost:<port>/api/auth/callback/google` for local work).
+3. On the consent screen, add the `.../auth/calendar.readonly` scope. While the app is in Testing, add
+   your Google account as a test user.
+4. Store both keys:
+
+```bash
+wrangler secret put GOOGLE_CLIENT_ID
+wrangler secret put GOOGLE_CLIENT_SECRET
+pnpm run deploy
+```
+
+Connecting links the Google account to your Todo account through Better Auth (`linkSocial`); it never
+signs you in, and the tokens are encrypted with `BETTER_AUTH_SECRET`. Locally, put both keys in
+`.dev.vars`, or set `GOOGLE_CALENDAR_FAKE=1` for a made-up day that needs no keys
+(`GOOGLE_CALENDAR_FAKE=worst` for long titles, RTL text and a crowded morning; development builds only).

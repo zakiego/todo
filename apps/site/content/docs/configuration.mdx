@@ -1,0 +1,36 @@
+---
+title: Configuration
+description: Every setting Todo reads, and which features stay off without it.
+---
+
+Locally, every setting goes in `.dev.vars`:
+
+```bash
+BETTER_AUTH_SECRET=paste-a-random-string
+BETTER_AUTH_URL=http://localhost:3000
+SIGNUP_ENABLED=true
+```
+
+In production, settings are Worker vars (in `wrangler.jsonc`) and secrets (`wrangler secret put <NAME>`). Only the first two are required. Each feature below stays off until its keys are set, and Settings in the app says so.
+
+| Name | Kind | What it does |
+| --- | --- | --- |
+| `BETTER_AUTH_SECRET` | secret | Signs sessions and seals stored tokens. Rotating it signs everyone out. |
+| `BETTER_AUTH_URL` | var | The app's public origin, e.g. `https://todo.example.com`. |
+| `SIGNUP_ENABLED` | var | `"true"` lets anyone create an account. Otherwise the login screen only signs in. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_JWK` | secret | Push notifications. `pnpm push:keys` makes a pair. See [Reminders and push](/docs/push). |
+| `VAPID_SUBJECT` | var | A `mailto:` or `https:` contact for push services. |
+| `GATEWAY_URL` | var | The AI gateway the assistant talks to. |
+| `GATEWAY_KEY` | secret | The gateway key. Without it the assistant panel says it isn't set up. See [Assistant](/docs/assistant). |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | secret | Google Calendar on Today. See [Google Calendar](/docs/google-calendar). |
+
+## Development only
+
+- `CHAT_FAKE_MODEL=1` swaps the assistant for a scripted stand-in that needs no key.
+- `GOOGLE_CALENDAR_FAKE=1` shows a made-up calendar day, and `GOOGLE_CALENDAR_FAKE=worst` a crowded one with long titles.
+
+Both are dropped from production builds.
+
+## Other origins
+
+Better Auth trusts the `BETTER_AUTH_URL` origin by itself. Any other origin that has to sign in goes in `STATIC_TRUSTED_ORIGINS` in `src/lib/trusted-origins.ts`, spelled out in full, never as a `*` pattern. In development, any localhost port is trusted.

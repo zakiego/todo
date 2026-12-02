@@ -1,0 +1,48 @@
+---
+title: Changelog
+description: Every Todo release, newest first.
+---
+
+Todo uses [semantic versioning](https://semver.org). Each release is a git tag `vX.Y.Z` on `main`.
+
+- While the version starts with `0.`, a minor bump (`0.2.0`) adds features or changes behavior. A patch bump (`0.1.1`) only fixes things.
+- From `1.0.0` on, a major bump means you have to do something when you upgrade, and the release notes say what.
+- Each release groups its changes by feature. Changes that need action from you on upgrade come first, under "Breaking".
+- Each entry ends with the PR that made it. The first release, `0.1.0`, sums up what existed before this changelog did, so its entries have no link.
+
+## Unreleased
+
+### Tasks
+
+- Added: Quick add that reads dates, times, tags and priority from what you type, in English or Indonesian.
+- Added: Projects and sub-tasks that nest to any depth, tags scoped to a project or shared, and dependencies between tasks.
+- Added: Recurring tasks, reminders by push notification, and Undo on every quick edit.
+- Added: A Simple interface that shows one list of checkboxes and nothing else.
+
+### Planning
+
+- Added: Today, Upcoming, Calendar and Inbox views, with tasks planned for a day or for a whole week.
+- Added: Google Calendar events on Today, read-only.
+
+### Focus and Timer
+
+- Added: A Focus timer that runs into overtime, with breaks, history and a scratchpad that each session takes with it.
+- Added: A countdown Timer shared across devices, with an alarm and a push when it ends.
+
+### Notes
+
+- Added: Notebooks and mindmaps, written in Markdown with checkboxes, folding and keyboard shortcuts.
+
+### Assistant
+
+- Added: A built-in chat assistant that reads and changes your tasks, asking first under the permission you pick.
+- Added: Connect other MCP servers so the assistant can use their tools too.
+
+### Integrations
+
+- Added: An MCP server with OAuth for the claude.ai connector and personal tokens for other clients.
+- Added: A REST API for Focus and the Timer, and a changes feed of tasks and projects.
+
+### Site
+
+- Added: A landing page at `/` and docs at `/docs`, with the app moved to `/app`.

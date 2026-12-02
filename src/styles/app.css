@@ -1,0 +1,876 @@
+@layer ui-sdk;
+
+/* Todo, Tailwind v4 entry + design system.
+   A calm, minimalist to-do app. Warm off-white in light, true-black in dark, one
+   warm amber accent. Tokens follow the shadcn/ui convention (so `shadcn add`
+   components inherit the theme) and add brand/dot/priority tokens on top. Dark
+   mode is the `.dark` class on <html>, toggled before paint by the init script
+   in __root.tsx (no flash). */
+/* Self-hosted (the Google Fonts @import made first paint wait on a stylesheet
+   from one origin and the fonts from another; Inter's latin file is preloaded
+   in __root.tsx). Variable, so every weight is one file. */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+/* `simple:` styles the Simple interface (lib/interface.ts): the init script puts
+   .ui-simple on <html> before first paint. Like `dark:`, `:is()` adds the class's
+   weight, so `simple:hidden` beats a plain `md:inline-flex` beside it. */
+@custom-variant simple (&:is(.ui-simple *));
+/* `md:` means desktop: wide, and tall enough for it. A rotated phone is wide but
+   short, and keeps the phone's layout. DESKTOP_QUERY (lib/constants.ts) asks the
+   same question from JS. */
+@custom-variant md (@media (width >= 48rem) and (height >= 31.25rem));
+/* `rail:` styles the desktop sidebar folded down to its icons (lib/sidebar.ts):
+   the init script puts .sidebar-collapsed on <html> before first paint. Desktop
+   only, and never in the Simple interface, which has no sidebar. */
+@custom-variant rail {
+  @media (width >= 48rem) and (height >= 31.25rem) {
+    &:is(.sidebar-collapsed:not(.ui-simple) *) {
+      @slot;
+    }
+  }
+}
+/* `row-hover:` lights a sidebar project row while the pointer is on its link or
+   chevron. Not group-hover: the row's menu renders inside the row, and hovering
+   the menu would light it too. */
+@custom-variant row-hover {
+  @media (hover: hover) {
+    &:is(.project-row:has(> a:hover, > button:hover) *) {
+      @slot;
+    }
+  }
+}
+
+/* ===== Light theme (warm paper) ===== */
+:root {
+  --radius: 0.9rem;
+
+  --background: oklch(98.8% 0.005 85);
+  --foreground: oklch(20% 0.012 60);
+
+  --card: oklch(100% 0 0);
+  --card-foreground: oklch(20% 0.012 60);
+
+  --popover: oklch(100% 0 0);
+  --popover-foreground: oklch(20% 0.012 60);
+
+  /* Primary = high-contrast ink (Yukee's black buttons). */
+  --primary: oklch(24% 0.014 60);
+  --primary-foreground: oklch(98.5% 0.003 85);
+
+  --secondary: oklch(96.5% 0.005 85);
+  --secondary-foreground: oklch(24% 0.014 60);
+
+  --muted: oklch(96.5% 0.005 85);
+  --muted-foreground: oklch(52% 0.012 60);
+
+  /* Accent = subtle hover surface (not the brand color). */
+  --accent: oklch(95.5% 0.006 85);
+  --accent-foreground: oklch(24% 0.014 60);
+
+  --destructive: oklch(58% 0.2 27);
+  --destructive-foreground: oklch(98.5% 0.003 85);
+
+  --border: oklch(92% 0.006 85);
+  --input: oklch(91% 0.006 85);
+  --ring: oklch(72% 0.15 66);
+
+  /* Brand, the one warm amber. Logo dot, active nav, focus, primary affordances. */
+  --brand: oklch(72% 0.15 66);
+  --brand-foreground: oklch(26% 0.05 66);
+
+  /* Section dots (Today / Tomorrow / Later / Next week) + neutral. */
+  --dot-today: oklch(72% 0.15 66); /* amber */
+  --dot-tomorrow: oklch(60% 0.2 300); /* violet */
+  --dot-later: oklch(64% 0.14 156); /* emerald */
+  --dot-next-week: oklch(64% 0.11 215); /* cyan */
+  --dot-none: oklch(70% 0.02 80); /* gray */
+
+  /* Priority tones. */
+  --prio-high: oklch(58% 0.2 27); /* red */
+  --prio-medium: oklch(70% 0.16 68); /* amber */
+  --prio-low: oklch(62% 0.13 250); /* blue */
+
+  /* What you're working on right now. Gold: the one hue nothing else claims
+     (amber is brand/Today/medium priority, emerald means done). */
+  --in-progress: oklch(78% 0.17 95);
+  /* The in-progress gold as a chart mark: a darker step, since bars and the
+     goal meter have to clear 3:1 on the surface (the dataviz validator's band
+     and contrast checks), which the marker gold doesn't. */
+  --chart-focus: oklch(66% 0.14 90);
+
+  --shadow-color: 0 0 0;
+  --sidebar: oklch(98% 0.005 85);
+  --sidebar-foreground: oklch(20% 0.012 60);
+  --sidebar-accent: oklch(95.5% 0.006 85);
+  --sidebar-border: oklch(92% 0.006 85);
+
+  /* Toasts clear the phone's bottom tab bar (61px plus the home indicator). The
+     Toaster takes the larger of this and the keyboard's height (_app.tsx). */
+  --toast-rest: calc(4.5rem + env(safe-area-inset-bottom));
+  /* The phone's sticky top bar: what a list's section headers stick below. */
+  --topbar-h: calc(3.25rem + env(safe-area-inset-top));
+}
+
+@media (width >= 48rem) and (height >= 31.25rem) {
+  :root {
+    --toast-rest: 1.5rem;
+    /* The desktop sidebar has no top bar to stick under. */
+    --topbar-h: 0px;
+  }
+  /* The Simple interface keeps the phone's top bar on a computer. */
+  :root.ui-simple {
+    --topbar-h: calc(3.25rem + env(safe-area-inset-top));
+  }
+}
+
+/* With no tab bar in the Simple interface, toasts sit near the bottom edge. */
+:root.ui-simple {
+  --toast-rest: calc(1rem + env(safe-area-inset-bottom));
+}
+@media (width >= 48rem) and (height >= 31.25rem) {
+  :root.ui-simple {
+    --toast-rest: 1.5rem;
+  }
+}
+
+/* ===== Dark theme (true black, warm) ===== */
+.dark {
+  --background: oklch(15.5% 0.005 75);
+  --foreground: oklch(96% 0.004 85);
+
+  --card: oklch(19.5% 0.006 75);
+  --card-foreground: oklch(96% 0.004 85);
+
+  --popover: oklch(19.5% 0.006 75);
+  --popover-foreground: oklch(96% 0.004 85);
+
+  /* Primary inverts to near-white (Yukee's dark-mode buttons). */
+  --primary: oklch(96% 0.004 85);
+  --primary-foreground: oklch(20% 0.006 75);
+
+  --secondary: oklch(24% 0.006 75);
+  --secondary-foreground: oklch(96% 0.004 85);
+
+  --muted: oklch(23% 0.006 75);
+  --muted-foreground: oklch(66% 0.008 80);
+
+  --accent: oklch(25% 0.006 75);
+  --accent-foreground: oklch(96% 0.004 85);
+
+  --destructive: oklch(64% 0.19 27);
+  --destructive-foreground: oklch(98% 0.003 85);
+
+  --border: oklch(27% 0.006 75);
+  --input: oklch(29% 0.006 75);
+  --ring: oklch(76% 0.14 66);
+
+  --brand: oklch(77% 0.14 66);
+  --brand-foreground: oklch(20% 0.03 66);
+
+  --dot-today: oklch(78% 0.14 66);
+  --dot-tomorrow: oklch(70% 0.17 300);
+  --dot-later: oklch(72% 0.13 156);
+  --dot-next-week: oklch(72% 0.1 215);
+  --dot-none: oklch(55% 0.02 80);
+
+  --prio-high: oklch(68% 0.19 27);
+  --prio-medium: oklch(78% 0.15 70);
+  --prio-low: oklch(70% 0.13 250);
+
+  --in-progress: oklch(84% 0.16 97);
+  --chart-focus: oklch(66% 0.13 95);
+
+  --shadow-color: 0 0 0;
+  --sidebar: oklch(17% 0.005 75);
+  --sidebar-foreground: oklch(96% 0.004 85);
+  --sidebar-accent: oklch(24% 0.006 75);
+  --sidebar-border: oklch(27% 0.006 75);
+}
+
+/* ===== Map tokens -> Tailwind utilities (bg-background, text-foreground, …) ===== */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-dot-today: var(--dot-today);
+  --color-dot-tomorrow: var(--dot-tomorrow);
+  --color-dot-later: var(--dot-later);
+  --color-dot-next-week: var(--dot-next-week);
+  --color-dot-none: var(--dot-none);
+  /* An Overdue heading's label. */
+  --color-overdue: var(--prio-high);
+  --color-prio-high: var(--prio-high);
+  --color-prio-medium: var(--prio-medium);
+  --color-prio-low: var(--prio-low);
+  --color-in-progress: var(--in-progress);
+  --color-chart-focus: var(--chart-focus);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --font-sans: 'Inter Variable', -apple-system, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* Elevation, soft, low-contrast (Yukee cards float gently). */
+  --shadow-xs: 0 1px 2px oklch(var(--shadow-color) / 0.04);
+  --shadow-sm: 0 1px 2px oklch(var(--shadow-color) / 0.05), 0 1px 3px oklch(var(--shadow-color) / 0.04);
+  --shadow-md: 0 2px 8px oklch(var(--shadow-color) / 0.06), 0 1px 2px oklch(var(--shadow-color) / 0.05);
+  --shadow-lg: 0 12px 32px oklch(var(--shadow-color) / 0.1), 0 4px 12px oklch(var(--shadow-color) / 0.06);
+  --shadow-sheet: 0 -8px 40px oklch(var(--shadow-color) / 0.16);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* iOS's sheet curve, for a sheet a finger lets go of */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Not inline, unlike the block above: the animate-* utilities read these
+   through var(), so Reduce Motion can swap a slide for a fade in one place
+   (see the base layer). */
+@theme {
+  --animate-fade: fade 0.18s ease;
+  --animate-rise: rise 0.32s var(--ease-out-quint) both;
+  --animate-pop: pop 0.16s var(--ease-spring) both;
+  --animate-sheet: sheet-up 0.3s var(--ease-out-quint);
+  --animate-sheet-out: sheet-down 0.2s var(--ease-out-quint);
+  --animate-check: check-pop 0.28s var(--ease-spring);
+
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes sheet-down {
+    from { transform: translateY(0); }
+    to { transform: translateY(100%); }
+  }
+  @keyframes check-pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(0.82); }
+    100% { transform: scale(1); }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Keep the page scrollbar's room on screens too short to scroll, so moving
+       between a long screen and a short one doesn't change the page width.
+       Overlay scrollbars (phones, macOS trackpads) take no room, so no gutter. */
+    scrollbar-gutter: stable;
+    /* The page is the scroller, and pulling it down past the top makes Safari
+       reload the app. */
+    overscroll-behavior-y: none;
+  }
+  /* Touch: no grey flash on tap (rows and buttons have their own :active
+     state), and no 300ms wait for a double-tap zoom that this app never wants.
+     Inner scrollers and drag surfaces narrow this further (pan-y / none). */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    letter-spacing: -0.006em;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Bold, tight headings, the Yukee voice. */
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+  }
+  button {
+    cursor: pointer;
+  }
+  /* A long press on a control is ours (useLongPress) or nothing: no text
+     selection, and no iOS link preview on top of our sheet. Touch only, so a
+     mouse can still select a row's title. A chat reply's links opt back in. */
+  @media (pointer: coarse) {
+    button,
+    a,
+    [role='button'] {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+  }
+  /* Thin scrollbars for inner scroll areas, asked for with `scrollbar-width`
+     rather than the `::-webkit-scrollbar` pseudo-elements. Styling those turns
+     the bar classic: always drawn, always taking its 10px of width, even where
+     the system draws an overlay one. `scrollbar-width` leaves that alone, so on
+     macOS and iOS the bar stays an overlay that fades in while you scroll and
+     back out after, and elsewhere it's just a narrower native scrollbar. */
+  :not(html, body) {
+    scrollbar-width: thin;
+  }
+  /* Reduce Motion means gentler, not none: opacity and color fades stay, so a
+     dialog or toast still eases in, and only what travels, zooms or loops is
+     taken out. The movement keyframes turn into fades here; popups keep their
+     fade without the zoom (ui-sdk's starting and ending styles); the
+     surfaces that slide or pulse opt out next to their own rules. */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --animate-rise: fade 0.2s ease both;
+      --animate-pop: fade 0.2s ease both;
+      --animate-sheet: fade 0.2s ease;
+      --animate-sheet-out: fade-out 0.15s ease both;
+      --animate-check: none;
+    }
+    /* Scale only: translate stays, since a dialog centres itself with it. */
+    [data-starting-style],
+    [data-ending-style] {
+      scale: none !important;
+    }
+    *, ::before, ::after {
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Reduce Motion's sheet exit. Out here rather than in @theme, which only
+   emits the keyframes a utility uses. */
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Page padding that keeps clear of a notch or rounded corner in landscape,
+   where the safe-area insets are on the sides. */
+@utility px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+/* The desktop sidebar's scrolling middle fades an edge only while something
+   sits past it (data-fade-top / data-fade-bottom, from useScrollEdges): a
+   scroll edge rather than a hard divider. The lengths are registered so the
+   fade eases in and out instead of snapping. */
+@property --fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@utility sidebar-scroll {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--fade-top),
+    #000 calc(100% - var(--fade-bottom)),
+    transparent
+  );
+  transition:
+    --fade-top 150ms ease-out,
+    --fade-bottom 150ms ease-out;
+  &[data-fade-top] {
+    --fade-top: 1.5rem;
+  }
+  &[data-fade-bottom] {
+    --fade-bottom: 1.5rem;
+  }
+}
+
+/* A bottom sheet's footer clears the home indicator, but not while the keyboard
+   is up, it covers the indicator anyway, and the gap would just waste room. */
+@utility pb-safe-footer {
+  padding-bottom: calc(0.75rem + max(0px, env(safe-area-inset-bottom) - var(--kb, 0px)));
+}
+
+/* Tabular mono numerals for times, counts, dates, no layout shift. */
+/* A line of text with light passing over it, for work still running (the
+   assistant's trace). Still under Reduce Motion. */
+@utility shimmer {
+  background: linear-gradient(
+      90deg,
+      var(--muted-foreground) 35%,
+      var(--foreground) 50%,
+      var(--muted-foreground) 65%
+    )
+    0 0 / 300% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.2s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background: none;
+    color: inherit;
+  }
+}
+
+@utility shimmer-none {
+  animation: none;
+  background: none;
+  color: inherit;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  letter-spacing: -0.02em;
+}
+
+/* ===== The live dot =====
+   The In progress section header's dot, and the top bar's during focus: a halo
+   grows out of it and fades. It's a pseudo-element on transform and opacity, so
+   it runs on the compositor; a growing box-shadow repainted forever. Reduced
+   motion caps every animation at one iteration (see base), which leaves no halo.
+   The rows themselves carry .live-border instead. */
+.live-dot {
+  position: relative;
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklch, var(--in-progress) 55%, transparent);
+  animation: live-halo 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes live-halo {
+  0% { transform: scale(1); opacity: 1; }
+  70%, 100% { transform: scale(2.25); opacity: 0; }
+}
+
+/* ===== Loops nobody can see =====
+   Off screen (lib/offscreen.ts) and under a modal sheet or dialog (its backdrop
+   is on the page), or under Just the time. */
+.live-border[data-offscreen]::after,
+body:has([data-slot='dialog-backdrop']) .live-border::after,
+body:has([data-slot='dialog-backdrop']) .live-dot::after {
+  animation-play-state: paused;
+}
+body:is(:has([data-slot='dialog-backdrop']), [data-just-the-time]) .focus-light,
+body:is(:has([data-slot='dialog-backdrop']), [data-just-the-time]) .focus-bar-light,
+body:is(:has([data-slot='dialog-backdrop']), [data-just-the-time]) .focus-tick,
+body:is(:has([data-slot='dialog-backdrop']), [data-just-the-time]) .focus-halo::before,
+body:is(:has([data-slot='dialog-backdrop']), [data-just-the-time]) .focus-digits {
+  animation-play-state: paused;
+}
+
+/* ===== The in-progress row's live border =====
+   A faint gold frame with a light running round it, so the task you're on
+   reads as live from across the list. The frame is the padding ring of an
+   overlay, cut out with a mask (content box xor border box). The light is a
+   square fading to transparent behind its head, riding the frame's own
+   outline with offset-path. Riding the outline keeps one speed all the way
+   round; a spinning conic gradient would crawl along a wide row's long edges
+   and whip round its corners. Where offset-path can't take a basic shape, or
+   motion is reduced, the light is dropped and the frame stays. */
+.live-border {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: color-mix(in oklch, var(--in-progress) 30%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* 6rem along the frame, 3rem across it, head at 90% of its length. Half of
+   3rem is 24px, so on the shortest row (about 41px) it never reaches across
+   to the opposite edge. */
+.live-border::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6rem;
+  height: 3rem;
+  background: linear-gradient(to left, var(--in-progress), transparent);
+  offset-path: inset(0 round var(--radius-lg));
+  offset-anchor: 90% 50%;
+  animation: live-lap 4s linear infinite;
+}
+@keyframes live-lap {
+  to { offset-distance: 100%; }
+}
+@supports not (offset-path: inset(0 round 1px)) {
+  .live-border::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-border::after { display: none; }
+}
+/* Two in-progress rows one after the other: their frames and the room round
+   them (data-framed, TaskRow's FoldAway) already part them, so the dashed
+   divider between them goes. The divider is the bottom border of the list's
+   child: the row itself in a flat list, or in a nested one the block round
+   it, which only ends on the frame while its sub-tasks are folded (or it has
+   none). */
+.divide-y > :is([data-framed], :has(> [data-framed]:last-child)):has(+ [data-framed], + * > [data-framed]) {
+  border-bottom-color: transparent;
+}
+
+/* ===== The Focus ring =====
+   --focus-tone is the phase's colour (gold for focus, emerald for a break),
+   set on the ring. While it runs, a light laps the ring every four seconds,
+   the same "live" the in-progress row's border wears, and a halo breathes
+   behind it. The light is a conic gradient with a fading tail, masked down to
+   the SVG track's own band (r 88, 8 wide, in a 200 box: 84% to 92% of the
+   radius). Pausing freezes the light where it is and fades it and the halo
+   down, and the digits pulse dim. Reduced motion keeps the colours and the
+   state changes but drops the movement: no light, a still halo. */
+.focus-ring {
+  --focus-track: color-mix(in oklch, var(--focus-tone) 18%, var(--muted));
+}
+.focus-halo {
+  position: absolute;
+  inset: 4%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease-out;
+}
+.focus-halo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--focus-tone) 32%, transparent), transparent);
+}
+.focus-ring[data-state='running'] .focus-halo {
+  opacity: 1;
+}
+.focus-ring[data-state='running'] .focus-halo::before {
+  animation: focus-breathe 6s ease-in-out infinite;
+}
+.focus-ring[data-state='paused'] .focus-halo {
+  opacity: 0.45;
+}
+.focus-light {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 70%, var(--focus-tone));
+  -webkit-mask: radial-gradient(closest-side, transparent 83.5%, #000 84%, #000 92%, transparent 92.5%);
+  mask: radial-gradient(closest-side, transparent 83.5%, #000 84%, #000 92%, transparent 92.5%);
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+  animation: focus-lap 4s linear infinite paused;
+}
+.focus-ring[data-state='running'] .focus-light {
+  opacity: 1;
+  animation-play-state: running;
+}
+.focus-ring[data-state='paused'] .focus-digits {
+  animation: focus-dim 2s ease-in-out infinite;
+}
+/* The other faces (FocusRing's timerFace). Ticks: the newest lit tick pulses
+   while it runs, the way the ring's light laps. Bar: a light sweeps along the
+   filled part every three seconds. */
+.focus-tick {
+  transition: stroke 0.4s ease-out;
+}
+.focus-ring[data-state='running'] .focus-tick[data-head] {
+  animation: focus-dim 2s ease-in-out infinite;
+}
+.focus-bar-light {
+  position: absolute;
+  inset-block: 0;
+  left: -40%;
+  width: 40%;
+  background: linear-gradient(to right, transparent, color-mix(in oklch, var(--focus-tone) 55%, white), transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+  animation: focus-sweep 3s ease-in-out infinite paused;
+}
+.focus-ring[data-state='running'] .focus-bar-light {
+  opacity: 1;
+  animation-play-state: running;
+}
+@keyframes focus-sweep {
+  to { transform: translateX(350%); }
+}
+.focus-check {
+  animation: focus-check 0.5s var(--ease-spring) both;
+}
+@keyframes focus-check {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+/* A button's icon taking over from the last (SwapIcon): it grows in from 0.6
+   out of a 2px blur. Pressed from the keyboard, the button is focus-visible
+   and the icon swaps at once, like every keyboard action. The svg is the
+   button's direct child. */
+.focus-swap {
+  animation: focus-swap 180ms var(--ease-out-quint) both;
+}
+:focus-visible > .focus-swap {
+  animation: none;
+}
+@keyframes focus-swap {
+  from { opacity: 0; transform: scale(0.6); filter: blur(2px); }
+}
+/* "Tap anywhere to come back": said once over just the time, then gone. */
+.focus-hint {
+  animation: focus-hint 4s ease both;
+}
+@keyframes focus-hint {
+  0% { opacity: 0; }
+  15%, 65% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes focus-breathe {
+  0%, 100% { transform: scale(0.94); }
+  50% { transform: scale(1.04); }
+}
+@keyframes focus-lap {
+  to { transform: rotate(1turn); }
+}
+@keyframes focus-dim {
+  50% { opacity: 0.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-light,
+  .focus-bar-light { display: none; }
+  .focus-tick { animation: none !important; }
+  /* Cut short, the hint would never show at all; it just stays. */
+  .focus-hint { animation: none; }
+  /* Loops that grow and shrink stop; the paused digits' dimming stays, since
+     it's opacity and it's what says "paused". */
+  .live-dot::after,
+  .focus-halo::before { animation: none; }
+  /* The finished check fades in instead of springing up from 0.7, and a
+     swapped icon fades in without growing. */
+  .focus-check { animation: fade 0.2s ease both; }
+  .focus-swap { animation: fade 0.18s ease both; }
+}
+
+/* ===== Dragging a row onto another =====
+   While a drag is up the whole page shows one cursor, so it doesn't flicker
+   between grab and the rows' own pointer as it passes over them. !important
+   because an element-level cursor utility would otherwise win. Selection is off
+   for the duration: a mouse drag across a list would sweep up its text. Only a
+   mouse has a cursor, so a phone's lift and drop don't restyle every element. */
+body.is-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (pointer: fine) {
+  body.is-dragging,
+  body.is-dragging * {
+    cursor: grabbing !important;
+  }
+  body.is-dragging[data-drop='no'] * {
+    cursor: no-drop !important;
+  }
+}
+
+/* ===== Resizing the assistant panel =====
+   Same idea while its edge is dragged: one cursor everywhere, no text swept up,
+   and the page's padding follows the drag with no transition lagging it. */
+:root[data-chat-resizing] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+:root[data-chat-resizing] * {
+  cursor: col-resize !important;
+  transition-property: none !important;
+}
+
+/* ===== Toasts =====
+   Sonner ships its own stylesheet and injects it unlayered, which outranks
+   every Tailwind utility no matter how specific, so the app's look has to be
+   written here, in plain CSS. Each selector adds the .toaster class on top of
+   sonner's own attribute pair to win the cascade. The result is the floating
+   card the rest of the app uses: same radius, same border, same soft shadow,
+   Inter at the body size, and an action button shaped like <Button>. */
+.toaster[data-sonner-toaster] {
+  font-family: var(--font-sans);
+  /* Sonner reads this for the toast's corners. */
+  --border-radius: calc(var(--radius) + 8px);
+}
+
+.toaster [data-sonner-toast][data-styled='true'] {
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+  letter-spacing: -0.006em;
+  box-shadow: 0 12px 32px oklch(var(--shadow-color) / 0.1), 0 4px 12px oklch(var(--shadow-color) / 0.06);
+}
+
+/* Three lines at most, whatever a sub-task's title runs to. */
+.toaster [data-sonner-toast][data-styled='true'] [data-title] {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.toaster [data-sonner-toast][data-styled='true'] [data-description] {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+/* The action (Undo, Retry, Reload) is the app's primary button, down to the
+   press that scales it in (touch screens never hover). */
+.toaster [data-sonner-toast][data-styled='true'] [data-button] {
+  height: 2rem;
+  padding-inline: 0.75rem;
+  border-radius: calc(var(--radius) - 3px);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  transition: transform 150ms var(--ease-out-quint), opacity 0.4s;
+}
+
+.toaster [data-sonner-toast][data-styled='true'] [data-button]:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .toaster [data-sonner-toast][data-styled='true'] [data-button]:hover {
+    background: color-mix(in oklab, var(--primary) 90%, transparent);
+  }
+}
+
+.toaster [data-sonner-toast][data-styled='true'] [data-button]:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+}
+
+.toaster [data-sonner-toast][data-styled='true'] [data-cancel] {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+/* Sonner drops every toast transition under Reduce Motion, so a toast would
+   blink in and out. It keeps a fade; the slide and the stack's moves stay off. */
+@media (prefers-reduced-motion: reduce) {
+  .toaster [data-sonner-toast][data-styled='true'] {
+    transition: opacity 200ms ease !important;
+  }
+}
+
+/* ===== Screen transitions (phone) =====
+   A drill-in slides the new screen in from the right while the old one drifts
+   left and dims; going back plays it in reverse. The router picks the direction
+   (src/lib/view-transition.ts) and tags the transition 'push' or 'pop'; the top
+   bar and tab bar are named so they stay put instead of sliding with the page. */
+@media (width < 48rem), (height < 31.25rem) {
+  /* Not the screen's: its group is what carries the old snapshot from where the
+     page was scrolled to. Without it, a push from a scrolled screen jumps to the top. */
+  ::view-transition-group(topbar),
+  ::view-transition-group(tabbar) {
+    animation: none;
+  }
+  /* Without this the two snapshots blend additively and are stretched into each
+     other's size while they cross. */
+  ::view-transition-old(screen),
+  ::view-transition-new(screen) {
+    mix-blend-mode: normal;
+    height: auto;
+    object-fit: none;
+    object-position: top left;
+  }
+
+  html:active-view-transition-type(push)::view-transition-old(screen) {
+    animation: screen-behind 0.28s var(--ease-out-quint) both;
+  }
+  html:active-view-transition-type(push)::view-transition-new(screen) {
+    animation: screen-in-right 0.28s var(--ease-out-quint) both;
+  }
+  html:active-view-transition-type(pop)::view-transition-old(screen) {
+    animation: screen-out-right 0.28s var(--ease-out-quint) both;
+    z-index: 1;
+  }
+  html:active-view-transition-type(pop)::view-transition-new(screen) {
+    animation: screen-front 0.28s var(--ease-out-quint) both;
+  }
+}
+
+@keyframes screen-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes screen-out-right {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+/* The screen left behind doesn't sit still: it drifts a quarter of the way and
+   dims, which is what gives the stack its depth. */
+@keyframes screen-behind {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(-25%); opacity: 0.5; }
+}
+@keyframes screen-front {
+  from { transform: translateX(-25%); opacity: 0.5; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
+}
+
+/* The landing page's in-page links ("See how it works") glide to their section
+   instead of jumping; reduced motion turns it off with everything else. */
+html:has([data-smooth-scroll]) {
+  scroll-behavior: smooth;
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `tasks` ADD `reminders` text DEFAULT '[]' NOT NULL;

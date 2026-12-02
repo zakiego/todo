@@ -1,0 +1,33 @@
+---
+title: REST API
+description: Drive the Focus timer, the Timer and the pads over plain JSON.
+---
+
+The Focus timer, the countdown Timer and both pads are also plain JSON endpoints under `/api/v1`. Each is
+a thin map onto one MCP tool, with the same input checks and the same result, so the [MCP page](/docs/mcp) is the
+reference. They take a full personal token (a `changes:read` one gets 403).
+`GET /api/v1/` lists them.
+
+```bash
+curl -H 'Authorization: Bearer todo_live_…' -d '{"minutes":10,"label":"Tea"}' https://todo.zakiego.com/api/v1/timer
+curl -H 'Authorization: Bearer todo_live_…' -X POST https://todo.zakiego.com/api/v1/timer/done
+curl -H 'Authorization: Bearer todo_live_…' 'https://todo.zakiego.com/api/v1/timer/runs?from=2026-11-01'
+```
+
+| Method | Path | Tool |
+| --- | --- | --- |
+| GET / POST | `/api/v1/timer` | `get_timer` / `start_timer` |
+| POST | `/api/v1/timer/{pause,resume,add-minute,done,cancel}` | `timer_action` |
+| GET | `/api/v1/timer/runs` | `list_timer_runs` |
+| PATCH / DELETE | `/api/v1/timer/runs/:id` | `update_focus_session` / `delete_focus_session` |
+| GET / POST | `/api/v1/focus` | `get_focus` / `start_focus` |
+| POST | `/api/v1/focus/{pause,resume,stop,extend}` | `focus_action` (body `{ "id" }` optional) |
+| GET | `/api/v1/focus/sessions` | `list_focus_sessions` |
+| PATCH / DELETE | `/api/v1/focus/sessions/:id` | `update_focus_session` / `delete_focus_session` |
+| GET | `/api/v1/focus/stats` | `focus_stats` |
+| GET / PATCH | `/api/v1/scratchpad` | `get_scratchpad` / `update_scratchpad` |
+| GET / PATCH | `/api/v1/todo-pad` | `get_todo_pad` / `update_todo_pad` |
+
+A read takes its arguments from the query string, a write from a JSON object body. Errors are
+`{ "error": "…" }`: 401 for a missing or bad key, 403 for a read-only key, 404 for an unknown path or a
+session that isn't there, 405 (with `Allow`) for a wrong method, and 400 with the reason for bad input.

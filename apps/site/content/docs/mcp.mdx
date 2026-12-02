@@ -1,0 +1,64 @@
+---
+title: MCP server
+description: Let an AI assistant read and manage your tasks over MCP.
+---
+
+The app is an MCP server at `/api/mcp`. Mint a token and call a tool:
+
+```bash
+pnpm mcp:token --email you@example.com          # local DB
+pnpm mcp:token --email you@example.com --remote # deployed DB
+mcporter call todo.agenda --args '{"date":"2026-07-01"}'
+```
+
+## Connect
+
+There are two auth paths, both scoped to one user:
+
+1. claude.ai connector (OAuth): add the app URL as a custom connector and sign in when prompted.
+2. Personal bearer token (`todo_live_…`): for `mcporter`, Claude Code and other clients.
+
+`pnpm mcp:token` prints a token and an `~/.mcporter/mcporter.json` snippet. The database keeps only the token's SHA-256 hash, so copy the token then. Tokens minted before that change are hashed in place by `pnpm mcp:token --hash-existing` (add `--remote` for prod). Then:
+
+```bash
+mcporter call todo.create_task --args '{"title":"Ship Todo","projectId":null,"priority":"high","dueDate":"2026-07-02"}'
+```
+
+## Tools
+
+`whoami`, `set_timezone`, `list_projects`, `create_project`, `update_project`, `delete_project`,
+`reorder_projects`, `list_tasks`, `get_task`, `create_task`, `update_task`, `complete_task`,
+`delete_task`, `set_parent`, `add_dependency`, `remove_dependency`, `add_related`, `remove_related`,
+`bulk_create_tasks`, `bulk_update_tasks`, `bulk_complete_tasks`, `bulk_delete_tasks`, `bulk_move_tasks`,
+`reorder_tasks`, `add_subtask`, `complete_subtask`, `add_task_link`, `delete_task_link`, `create_recurring`,
+`list_recurring`, `update_recurring`, `delete_recurring`, `run_recurring`, `list_tags`, `create_tag`,
+`update_tag`, `rename_tag`, `delete_tag`, `search_tasks`, `agenda`, `list_focus_sessions`, `focus_stats`,
+`get_focus`, `start_focus`, `focus_action`, `update_focus_session`, `delete_focus_session`, `get_timer`,
+`start_timer`, `timer_action`, `list_timer_runs`, `get_scratchpad`, `update_scratchpad`, `get_todo_pad`,
+`update_todo_pad`, `list_notebooks`, `get_notebook`, `create_notebook`, `update_notebook`, `delete_notebook`, `list_mindmaps`, `get_mindmap`, `create_mindmap`, `update_mindmap`, `delete_mindmap`, `query`.
+
+## Inputs and results
+
+Inputs are strict: unknown keys are rejected, and a `projectId` that doesn't resolve to one of your
+projects fails with `Project not found: <id>` instead of creating a dangling reference. Creating a
+task or recurring rule requires an explicit `projectId` (a project id, or `null` for the Inbox),
+so nothing lands in the Inbox by omission. The bulk tools report bad rows (schema-invalid ones
+included) per index in `errors` while the rest still land. `create_project` / `update_project` take a
+`parentId` to nest a project under another (a move onto itself or one of its own sub-projects is
+rejected), and `list_tasks` takes `includeSubprojects: true` to match a project's whole subtree. Tasks
+nest the same way: `create_task` / `set_parent` take a `parentId` of any other task, at any depth (under
+itself or its own sub-tree is rejected), and the moved task brings its sub-tree into the parent's
+project. `list_focus_sessions` and `focus_stats` read the Focus timer over days in the account timezone
+(default the last 7), the latter split by day, task or project; a session can be on several tasks
+(`tasks[]`) and counts in full for each. `get_focus` reads the session running now, `start_focus` starts a
+countdown, a stopwatch or a break (ending whatever was running), and `focus_action` pauses, resumes, stops
+or extends it, each the same start or command a tap sends. `update_focus_session` and
+`delete_focus_session` fix up any session, break or Timer run. The countdown Timer has `get_timer`,
+`start_timer` (refuses to go over a running one without `replace: true`), `timer_action` (pause, resume,
+add_minute, done, cancel) and `list_timer_runs` for its history; Done keeps the run with how long it ran
+and takes the scratchpad as its notes, as the app's Done does. `get_scratchpad` / `update_scratchpad` and
+`get_todo_pad` / `update_todo_pad` read the two pads and add lines (`append`) or replace them (`text`); the
+next focus session's start moves the Todo pad onto the scratchpad, so it's often empty right after one. Tasks and rules carry
+`tagIds`, and every result names them in `tags` too. A tag given by name goes to the one the task
+already carries, else its project's, then the projects above it, then the universal one, and a name
+nobody has becomes a new universal tag; `create_tag` / `update_tag` set a tag's scope and color.

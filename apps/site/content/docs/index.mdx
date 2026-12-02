@@ -1,0 +1,36 @@
+---
+title: Overview
+description: Todo is an open source, mobile-first to-do app that runs on Cloudflare Workers and reads dates, tags and priority from what you type.
+---
+
+<Callout type="info" title="Experimental">
+  Todo is still early. Things may change between releases, and the data format may move with them, so keep a backup of anything you care about.
+</Callout>
+
+Type this into quick add:
+
+```text
+Call mom tomorrow 7pm #family !high @Home
+```
+
+Todo saves a task called "Call mom", due tomorrow at 7:00 PM, tagged `family`, high priority, in your Home project if you have one. Each match shows as a chip while you type, and tapping a chip puts the words back in the title.
+
+![The Today view with an overdue task, tasks for today and one for this week](/docs/screenshots/today-desktop-light.webp)
+![The Today view with an overdue task, tasks for today and one for this week](/docs/screenshots/today-desktop-dark.webp)
+
+It's one TanStack Start app deployed as a Cloudflare Worker, with D1 (SQLite) for storage. You run your own copy: sign-up is closed on todo.zakiego.com. The [quick start](/docs/quickstart) runs it locally, and [deployment](/docs/deployment) puts it on your own Cloudflare account.
+
+## What's in it
+
+- Tasks with projects and sub-tasks nested to any depth, tags, reminders, checklists, links and dependencies.
+- Today, Upcoming, Calendar, Inbox, All and Completed views.
+- A Focus timer and a separate countdown Timer, with a scratchpad each focus session takes into its history.
+- Notebooks and mindmaps in Markdown.
+- An assistant in the app, an MCP server for claude.ai and other clients, a small REST API and a changes feed.
+
+The [features tour](/docs/features) walks through each one.
+
+## What it isn't
+
+- Not a hosted service. You deploy it to your own Cloudflare account.
+- Not a team tool. Every account sees only its own tasks, and nothing is shared between accounts.

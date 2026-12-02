@@ -1,0 +1,51 @@
+---
+title: Deployment
+description: Put Todo on your own Cloudflare account with Workers and D1.
+---
+
+```bash
+# 1. Create the D1 database and put its id in wrangler.jsonc (d1_databases[0].database_id)
+wrangler d1 create oslo
+
+# 2. Apply the migrations
+wrangler d1 migrations apply oslo --remote
+
+# 3. Set BETTER_AUTH_URL and your domain in wrangler.jsonc, then the secret, then deploy
+wrangler secret put BETTER_AUTH_SECRET
+pnpm run deploy
+```
+
+`pnpm run deploy` runs `vite build` and `wrangler deploy`. The Worker serves the app at `/app`, and its two Cron Triggers start on their own: one every minute sends reminders and ends countdowns, one every hour makes the next recurring tasks.
+
+## Your domain
+
+`wrangler.jsonc` ships with the maintainer's domain. Before the first deploy, change three things:
+
+- `routes`: your own custom domain, or remove it and use the `workers.dev` URL.
+- `vars.BETTER_AUTH_URL`: the origin people open, e.g. `https://todo.example.com`. Better Auth uses it as its base URL.
+- `vars.SIGNUP_ENABLED`: `"true"` until your own account exists, then back to `"false"` if nobody else should sign up.
+
+## Deploy on every push
+
+Connect the Worker to your repository with Cloudflare Workers Builds, and set its deploy command to:
+
+```bash
+wrangler d1 migrations apply oslo --remote && wrangler deploy
+```
+
+A failing build then never migrates production.
+
+## Personal tokens
+
+MCP clients other than claude.ai, the REST API and the changes feed sign in with a personal token. Mint one from your machine against the deployed database:
+
+```bash
+pnpm mcp:token --email you@example.com --remote                       # a full token
+pnpm mcp:token --email you@example.com --scope changes:read --remote  # the changes feed only
+```
+
+The database keeps only each token's SHA-256 hash, so copy it when it's printed. `pnpm mcp:token --list` and `--revoke` manage the ones you have.
+
+## Optional features
+
+Push, the assistant and Google Calendar each need their own keys. [Configuration](/docs/configuration) lists them, and each one's guide has the steps.

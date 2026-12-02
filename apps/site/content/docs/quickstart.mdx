@@ -1,0 +1,43 @@
+---
+title: Quick start
+description: Run Todo on your own machine and add your first task.
+---
+
+You need Node 24 and pnpm (the version in `package.json` `packageManager`).
+
+```bash
+git clone https://github.com/zakiego/todo.git && cd todo
+pnpm install
+pnpm cf-typegen
+printf 'BETTER_AUTH_SECRET=%s\nBETTER_AUTH_URL=http://localhost:3000\nSIGNUP_ENABLED=true\n' "$(openssl rand -base64 32)" > .dev.vars
+pnpm db:migrate:local
+pnpm dev
+```
+
+Open http://localhost:3000, sign up, and you land in the app at `/app`.
+
+## What each step does
+
+- `pnpm cf-typegen` writes `worker-configuration.d.ts` from `wrangler.jsonc`. It's gitignored.
+- `.dev.vars` holds the local settings. `SIGNUP_ENABLED=true` opens the sign-up form, which is closed by default. [Configuration](/docs/configuration) lists every setting.
+- `pnpm db:migrate:local` creates the local D1 database under `.wrangler/` and applies the migrations.
+- `pnpm dev` starts the Vite dev server on port 3000.
+
+## Add a first task
+
+Press **New task** and type:
+
+```text
+Water the plants tomorrow 8am #home !medium
+```
+
+The date, time, tag and priority show as chips under the title. Save it, and it's on Upcoming. On a phone, add the app to the Home Screen to get the installed app with its offline shell.
+
+## Sign in without a password
+
+In development, http://localhost:3000/api/dev-login signs you in with one navigation. It returns 404 in a production build.
+
+## Next
+
+- [Deployment](/docs/deployment) puts it on Cloudflare.
+- [MCP server](/docs/mcp) lets Claude and other clients manage your tasks.

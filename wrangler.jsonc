@@ -1,0 +1,59 @@
+/**
+ * Wrangler config for Todo (TanStack Start on Cloudflare Workers).
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ *
+ * Local dev (D1/KV live under the gitignored .wrangler/ dir) needs no Cloudflare
+ * login. Before the first REMOTE deploy, create the D1 database and paste its id
+ * below:  wrangler d1 create oslo   (see README → Deploy).
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "oslo",
+  "compatibility_date": "2025-09-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/worker.ts",
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true,
+  // Custom domain, Wrangler provisions it on deploy (zone zakiego.com is on this account).
+  "routes": [{ "pattern": "todo.zakiego.com", "custom_domain": true }],
+  // Declaring routes flips the *.workers.dev default to false; keep it enabled so
+  // per-PR preview URLs (`wrangler versions upload --preview-alias`) are generated.
+  // Production is still served at todo.zakiego.com.
+  "workers_dev": true,
+  // Two crons, dispatched by `event.cron` in src/worker.ts `scheduled`:
+  //  - hourly: materialize due recurring-task occurrences, so each user's rules
+  //    fire within an hour of their local midnight, whatever their timezone.
+  //  - per minute: deliver the reminders that just came due (a reminder set for
+  //    08:30 has to arrive at 08:30).
+  "triggers": {
+    "crons": ["0 * * * *", "* * * * *"]
+  },
+  "vars": {
+    // Overridden locally by .dev.vars (pinned to your dev port). Set this to your
+    // real production origin before deploying, Better Auth uses it as baseURL.
+    "BETTER_AUTH_URL": "https://todo.zakiego.com",
+    // Who a push service can contact about our notifications. The key pair
+    // itself is set with `wrangler secret put` (VAPID_PUBLIC_KEY and
+    // VAPID_PRIVATE_JWK) rather than here: a var in this file would override
+    // the one in .dev.vars and take local reminders down with it. No keys set
+    // means reminders are simply off.
+    "VAPID_SUBJECT": "https://todo.zakiego.com",
+    // The AI gateway the assistant talks to. Its key is the GATEWAY_KEY secret
+    // (or GATEWAY_KEY in .dev.vars); no key means the assistant is off.
+    "GATEWAY_URL": "https://gateway.zakiego.com",
+    // "true" opens sign-up to anyone (src/server/signup.ts). While it's
+    // "false" the login screen only signs in and Better Auth refuses new
+    // accounts. Put SIGNUP_ENABLED=true in .dev.vars to try sign-up locally.
+    "SIGNUP_ENABLED": "false"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "oslo",
+      "database_id": "cf2648bc-dd35-4a64-af4e-a844256cb41b",
+      "migrations_dir": "drizzle/migrations"
+    }
+  ]
+}

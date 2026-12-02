@@ -1,0 +1,48 @@
+---
+title: Features tour
+description: A short walk through what Todo does, with a link to the page for each part.
+---
+
+## Quick add
+
+```text
+Call mom tomorrow 7pm #family !high @Home
+```
+
+Quick add reads a date, a time, tags (`#family`), a priority (`!high`, `!1` or `p2`) and a project (`@Home`) from the title, in English or Indonesian ("jumat depan jam 7 malam"). Each match shows as a chip, and tapping one puts its words back in the title.
+
+## Views and projects
+
+Today, Upcoming, Calendar, Inbox, All and Completed each group and sort the way you set them. Projects nest to any depth, and so do sub-tasks: drag a task onto another to nest it. A task can be planned for a day, a day and a time, or a whole week.
+
+## Task details
+
+A task carries notes, priority, tags, reminders, a checklist, links with page previews, sub-tasks, dependencies and related tasks. Start a task to mark it in progress, or cancel it with a reason. Quick edits raise a toast with Undo.
+
+## Recurring tasks and reminders
+
+Recurring tasks are made by an hourly cron in your timezone. Reminders arrive as push notifications, even with the app closed. [Reminders and push](/docs/push) has the setup.
+
+## Focus and Timer
+
+The Focus timer runs as a Pomodoro countdown or a stopwatch, keeps going as overtime past its end, and has breaks, history and daily goals. Its scratchpad goes into the session's notes when the session ends. The countdown Timer is separate, the same on every device, and rings when it ends. Both can be driven from outside the app through the [REST API](/docs/rest-api).
+
+## Notes
+
+Notebooks and mindmaps are written in Markdown, with checkboxes, folding and keyboard shortcuts. They're only notes: nothing in them turns into a task.
+
+## Assistant and MCP
+
+The [assistant](/docs/assistant) chats about your tasks and changes them through the same tools as the [MCP server](/docs/mcp), asking first under the permission you pick. The [changes feed](/docs/changes-feed) streams task and project changes to other tools.
+
+## Google Calendar
+
+Today can show the day's [Google Calendar](/docs/google-calendar) events, read-only.
+
+## On a phone
+
+Rows swipe, long-press opens a row's menu, and menus open as bottom sheets. Installed to the Home Screen, the app opens with no signal, and a change made offline waits for the connection and then goes through.
+
+## Simple interface
+
+Settings, Appearance, Interface switches a device to one screen: a field to add a to-do over a list of checkboxes, and nothing else.

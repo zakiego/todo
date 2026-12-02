@@ -1,0 +1,9 @@
+{
+  "title": "Todo",
+  "pages": [
+    "---Start---", "index", "quickstart", "configuration", "deployment", "features",
+    "---Guides---", "assistant", "push", "google-calendar",
+    "---Reference---", "mcp", "rest-api", "changes-feed",
+    "---Project---", "changelog"
+  ]
+}

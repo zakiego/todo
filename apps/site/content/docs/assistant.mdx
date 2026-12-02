@@ -1,0 +1,33 @@
+---
+title: Assistant
+description: Chat with Claude about your tasks inside the app.
+---
+
+The chat panel talks to Claude through an AI gateway at `GATEWAY_URL` that runs the model's loop.
+Without a key the app runs fine and the panel says the assistant isn't set up.
+
+```bash
+wrangler secret put GATEWAY_KEY      # paste that key
+pnpm db:migrate:remote               # the chat_threads / chat_messages tables (0021_chat)
+pnpm run deploy
+```
+
+Workers Builds applies the migration and deploys on every merge to `main`, so there the secret is the
+one manual step. `GATEWAY_URL` (a var in `wrangler.jsonc`) says where the gateway is.
+
+The model, effort and permission are picked under the message box (under the chat's title on a phone) and kept per device (Opus 5.5 at low
+effort with full access, until changed). The permission can also be read only, ask before every
+change, or ask before deletes and before attaching a link. The gateway runs the model's loop and calls the app's tools as
+client tools, which the Worker runs and answers. The panel says so when the gateway is offline.
+Locally, put a key in `.dev.vars` as `GATEWAY_KEY`, or
+`CHAT_FAKE_MODEL=1` for a scripted stand-in that needs no key (`add <title>`, `delete <task id>`, `agenda`;
+development builds only).
+
+## Other MCP servers
+
+Settings, MCP servers, connects the assistant to other remote MCP servers (Streamable HTTP, with an
+optional bearer token). Their tools go to the model beside Todo's own, named `<server>__<tool>`, and each
+call to one waits for a yes unless the chat has full access, since it sends data to that server. The tool
+list is fetched when a server is added or refreshed and kept in `mcp_servers` (`0032_mcp_servers`), with the
+token sealed by `BETTER_AUTH_SECRET` (rotating that secret means adding the servers again). Servers that
+sign in with OAuth aren't supported yet.

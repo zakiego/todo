@@ -1,0 +1,54 @@
+---
+title: Changes feed
+description: A read-only REST feed of task and project changes.
+---
+
+`GET /api/v1/changes` is a read-only feed of every task and project change, plus deletes, in one stream.
+Recall polls it to turn finished work into memories. It takes a personal token: a full one, or a
+read-only one that reaches nothing else:
+
+```bash
+pnpm mcp:token --email you@example.com --scope changes:read --label recall --remote
+curl -H 'Authorization: Bearer todo_live_…' 'https://todo.zakiego.com/api/v1/changes?limit=100'
+```
+
+Query: `cursor` (opaque, from the last response; leave it out to start from the beginning) and `limit`
+(1 to 200, default 100). Items come in ascending `(updatedAt, id)` order, strictly after the cursor.
+They use Recall's generic feed kind `event`, so Recall needs no Todo code: each is one line in the
+day's "Todo" note, which Recall writes once the day is over.
+
+```json
+{
+  "items": [
+    {
+      "kind": "event",
+      "id": "task_…",
+      "updatedAt": "2026-11-10T02:00:00.000Z",
+      "url": "https://todo.zakiego.com/app?task=task_…",
+      "deleted": false,
+      "data": {
+        "group": "activity",
+        "title": "Todo",
+        "note": "Tasks finished and projects started or archived in Todo, the todo app.",
+        "at": "2026-11-10T02:00:00.000Z",
+        "text": "Finished \"Ship the feed\" in Work. Tags: api. https://todo.zakiego.com/app?task=task_…"
+      }
+    }
+  ],
+  "nextCursor": "MjAyNi0xMS0xMFQwMzowMDowMC4wMDBafHRhc2tf…",
+  "hasMore": false
+}
+```
+
+- A done task is a line at its `completedAt`: its title, project and tags, never its notes.
+- An active project is a "Started project" line at its creation, an archived one an "Archived project"
+  line at its last change.
+- A task that isn't done (open, in progress, cancelled, reopened) and anything deleted come through with
+  `deleted: true` and `data: {}`, which takes a line back if its day isn't written yet. A delete is a
+  `deleted_records` tombstone, written with the delete.
+- Renaming a project brings each of its tasks through again, with the new project name.
+- `nextCursor` is the last item's cursor. With nothing new it echoes the cursor you sent (null when you
+  sent none and there's nothing at all). Keep polling with it.
+- Changes from the last 5 seconds wait for the next poll, since timestamps are whole seconds.
+- Links use `BETTER_AUTH_URL`, falling back to `https://todo.zakiego.com`.
+- Errors are `{ "error": "…" }`: 401 for a missing or bad key, 400 for a bad cursor or limit.
