@@ -32,7 +32,7 @@ Primary task: understand in one screen what Todo does, then read the docs or ope
 Follows `docs/style/ui.md` for the frame, type, controls, header, footer, motion and metadata. Specific to Todo:
 
 - Colors are the app's, not the shared dark neutrals: warm paper (`oklch(98.8% 0.005 85)`) in light and a warm near-black (`oklch(15.5% 0.005 75)`) at night, from `src/styles/app.css`, so the site and the app read as one product.
-- The landing page follows the system theme instead of being always dark, because the hero is a screenshot of the app and the app has both themes. It switches with media queries, the same switch its `<picture>` sources use, so the screenshot always matches the page.
+- The landing page isn't part of the site. It's the app's own route (`src/screens/Welcome.tsx`, served at `/`), with live stageshow demos drawn from the app's components, so it follows the app's theme. The site is the docs at `/docs`, and `scripts/merge-site.mjs` refuses a site build that ships its own `/index.html`.
 - One accent hue: the app's amber (`--brand`), for the focus ring and text selection only. The "Experimental" dot is amber too.
 - Mark: the app's icon (`public/favicon.svg`), an amber dot on an ink tile. The tile stays ink in both themes.
 - Mono face: JetBrains Mono, the app's mono, in place of Geist Mono.

@@ -1,0 +1,318 @@
+/* Todo's row, checkbox, section header and sidebar at the app's sizes.
+   Scoped under .look-todo so nothing leaks into a host page. */
+.look-todo {
+  & .o-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--ss-icon);
+  }
+
+  /* TaskCheckbox: a 20px ring, 2px stroke, tinted by priority; done fills
+     with ink and draws the tick; in progress keeps the ring with a gold dot */
+  & .o-check {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--o-check);
+    border-radius: 999px;
+    transition: background-color 0.18s ease, border-color 0.18s ease, scale 0.16s ease-out;
+  }
+
+  & .o-check[data-prio='high'] { border-color: var(--o-prio-high); }
+  & .o-check[data-prio='medium'] { border-color: var(--o-prio-medium); }
+  & .o-check[data-pressed] { scale: 0.88; }
+
+  & .o-check[data-done] {
+    border-color: var(--o-primary);
+    background: var(--o-primary);
+  }
+
+  & .o-check__tick {
+    width: 12px;
+    height: 12px;
+    color: var(--o-primary-fg);
+    opacity: 0;
+    scale: 0.6;
+    transition: opacity 0.16s ease, scale 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  & .o-check[data-done] .o-check__tick {
+    opacity: 1;
+    scale: 1;
+  }
+
+  & .o-check__dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--o-in-progress);
+    opacity: 0;
+  }
+
+  & .o-check[data-live] {
+    border-color: var(--o-in-progress);
+  }
+
+  & .o-check[data-live] .o-check__dot { opacity: 1; }
+
+  /* TaskRow: checkbox and body, 10px rows, title 14px medium, meta 11px */
+  & .o-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 10px;
+    border-radius: 12px;
+  }
+
+  & .o-row .o-check { margin-top: 1px; }
+
+  & .o-row[data-live] {
+    box-shadow: inset 0 0 0 1.5px oklch(from var(--o-in-progress) l c h / 0.45);
+    background: oklch(from var(--o-in-progress) l c h / 0.06);
+  }
+
+  & .o-row__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  & .o-row__line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  & .o-row__title {
+    color: var(--ss-text-strong);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+    transition: color 0.25s ease;
+  }
+
+  & .o-row[data-done] .o-row__title {
+    color: var(--ss-text-faint);
+    text-decoration: line-through;
+    text-decoration-color: var(--ss-text-faint);
+  }
+
+  & .o-row__time {
+    flex: none;
+    color: var(--ss-text);
+    font-family: var(--ss-mono);
+    font-size: 11.5px;
+    line-height: 18px;
+  }
+
+  & .o-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* The # takes the tag's color: one text run, so nothing sits against it */
+  & .o-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--o-accent);
+    color: var(--ss-text);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 15px;
+  }
+
+  & .o-tag::first-letter { color: var(--o-tag-hue); }
+
+  & .o-flag {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 15px;
+  }
+
+  & .o-flag[data-prio='high'] { color: var(--o-prio-high); }
+  & .o-flag[data-prio='medium'] { color: var(--o-prio-medium); }
+
+  & .o-flag__icon {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  /* SectionHeader: a colored dot, the label, a muted count */
+  & .o-section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  & .o-section__head {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 0 10px 6px;
+  }
+
+  & .o-section__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+  }
+
+  & .o-section__label {
+    color: var(--ss-text-strong);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  & .o-section__count {
+    color: var(--ss-text);
+    font-family: var(--ss-mono);
+    font-size: 11.5px;
+  }
+
+  /* The desktop sidebar */
+  & .o-side {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    height: 100%;
+    padding: 40px 12px 16px;
+  }
+
+  & .o-brand {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    padding: 0 8px 12px;
+  }
+
+  & .o-brand__dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--ss-accent);
+  }
+
+  & .o-brand__name {
+    color: var(--ss-text-strong);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  & .o-new {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    height: 34px;
+    margin-bottom: 4px;
+    padding: 0 12px;
+    border-radius: var(--ss-radius-md);
+    background: var(--o-primary);
+    color: var(--o-primary-fg);
+    font-size: 13px;
+    font-weight: 500;
+    transition: scale 0.14s ease-out, background-color 0.15s ease;
+  }
+
+  & .o-new .o-icon { color: var(--o-primary-fg); }
+  & .o-new[data-hover] { background: oklch(from var(--o-primary) calc(l + 0.06) c h); }
+  & .o-new[data-pressed] { scale: 0.98; }
+
+  & .o-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  & .o-nav {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--ss-radius-sm);
+    color: var(--ss-text);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  & .o-nav[data-on] {
+    background: var(--o-accent);
+    color: var(--ss-text-strong);
+  }
+
+  & .o-nav[data-on] .o-icon { color: var(--ss-text-strong); }
+  & .o-nav--search { margin-bottom: 14px; }
+
+  & .o-kbd {
+    margin-left: auto;
+    color: var(--ss-text-faint);
+    font-family: var(--ss-mono);
+    font-size: 10px;
+  }
+
+  & .o-nav__dot {
+    width: 8px;
+    height: 8px;
+    margin: 0 4px;
+    border-radius: 999px;
+  }
+
+  & .o-side__label {
+    padding: 16px 10px 6px;
+    color: var(--ss-text-faint);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* ScreenHeader: the title with its amber dot, the date under it */
+  & .o-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  & .o-head__text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  & .o-head__title {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: var(--ss-text-strong);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 30px;
+    letter-spacing: -0.02em;
+  }
+
+  & .o-head__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--o-today);
+  }
+
+  & .o-head__sub {
+    color: var(--ss-text);
+    font-size: 13px;
+  }
+}
