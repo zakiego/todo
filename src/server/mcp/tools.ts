@@ -18,6 +18,7 @@ import * as tagsSvc from '../services/tags'
 import { TASK_STATUSES } from '@/lib/constants'
 import { isValidTimezone, startOfWeek, todayInTimezone } from '@/lib/date'
 import type { Task } from '@/lib/types'
+import { PLAYBOOK } from './playbook'
 
 export interface ToolCtx {
   db: DB
@@ -302,6 +303,17 @@ export const TOOLS: ToolDef[] = [
         completedTasks: countOf('done'),
         cancelledTasks: countOf('cancelled'),
       }
+    },
+  },
+  {
+    name: 'get_playbook',
+    description:
+      'Read this first: the house rules for working with this to-do list (ids, required fields, cancelling ' +
+      'vs completing, week-level dates, Focus and Timer). Call it once per conversation before your first ' +
+      'write. Returns the playbook as Markdown, headed by its version.',
+    schema: empty,
+    async handler() {
+      return PLAYBOOK
     },
   },
   {

@@ -26,7 +26,7 @@ mcporter call todo.create_task --args '{"title":"Ship Todo","projectId":null,"pr
 
 ## Tools
 
-`whoami`, `set_timezone`, `list_projects`, `create_project`, `update_project`, `delete_project`,
+`whoami`, `get_playbook`, `set_timezone`, `list_projects`, `create_project`, `update_project`, `delete_project`,
 `reorder_projects`, `list_tasks`, `get_task`, `create_task`, `update_task`, `complete_task`,
 `delete_task`, `set_parent`, `add_dependency`, `remove_dependency`, `add_related`, `remove_related`,
 `bulk_create_tasks`, `bulk_update_tasks`, `bulk_complete_tasks`, `bulk_delete_tasks`, `bulk_move_tasks`,
@@ -36,6 +36,10 @@ mcporter call todo.create_task --args '{"title":"Ship Todo","projectId":null,"pr
 `get_focus`, `start_focus`, `focus_action`, `update_focus_session`, `delete_focus_session`, `get_timer`,
 `start_timer`, `timer_action`, `list_timer_runs`, `get_scratchpad`, `update_scratchpad`, `get_todo_pad`,
 `update_todo_pad`, `list_notebooks`, `get_notebook`, `create_notebook`, `update_notebook`, `delete_notebook`, `list_mindmaps`, `get_mindmap`, `create_mindmap`, `update_mindmap`, `delete_mindmap`, `query`.
+
+## Playbook
+
+`get_playbook` returns the house rules for agents as Markdown, headed by a version (`src/server/mcp/playbook.md`). Clients and gateway skills can stay generic and tell the agent to call it before the first write, so changing a rule means editing that one file.
 
 ## Inputs and results
 

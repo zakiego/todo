@@ -30,7 +30,7 @@ describe('tag tools', () => {
     expect(names).toEqual(expect.arrayContaining(['get_timer', 'start_timer', 'timer_action', 'list_timer_runs']))
     expect(names).toEqual(expect.arrayContaining(['list_notebooks', 'get_notebook', 'create_notebook', 'update_notebook', 'delete_notebook']))
     expect(names).toEqual(expect.arrayContaining(['list_mindmaps', 'get_mindmap', 'create_mindmap', 'update_mindmap', 'delete_mindmap']))
-    expect(names).toHaveLength(66)
+    expect(names).toHaveLength(67)
   })
 
   it('creates, updates, lists and deletes tags', async () => {

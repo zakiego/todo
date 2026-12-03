@@ -14,6 +14,7 @@ import { MAX_GATEWAY_TOOLS, type GatewayTool } from './gateway'
 /** Tools that only read: running one changes nothing the app shows. */
 export const READ_ONLY_TOOLS: ReadonlySet<string> = new Set([
   'whoami',
+  'get_playbook',
   'list_projects',
   'list_tasks',
   'get_task',
