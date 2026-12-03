@@ -15,6 +15,19 @@
     margin-inline: auto;
   }
 
+  /* Until the script measures the box (the server's render, and the page
+     before hydration), the stage's scale reads the box's width through
+     container units and the sizer holds the height, so the page below
+     doesn't jump when the measure lands */
+  .ss-fit[data-sizing] {
+    container-type: inline-size;
+  }
+
+  .ss-sizer {
+    display: block;
+    width: 100%;
+  }
+
   .ss-stage {
     /* Surfaces */
     --ss-canvas: #f6f5f4;

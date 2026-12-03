@@ -93,6 +93,9 @@ export function Focus() {
         title="Focus"
         action={
           <div className="flex items-center gap-1.5">
+            {/* First, so it appears where the row grows from (it's right-aligned)
+                and the buttons a hand already knows stay where they were. */}
+            {live && <JustTheTimeButton onClick={() => setBare(true)} />}
             <SoundToggle />
             <FocusScratchpad />
             <Button
@@ -105,7 +108,6 @@ export function Focus() {
             >
               <History className="size-4" />
             </Button>
-            {live && <JustTheTimeButton onClick={() => setBare(true)} />}
             <FocusSettings />
           </div>
         }

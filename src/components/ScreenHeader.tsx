@@ -47,12 +47,13 @@ export function ScreenHeader({
     <div className={cn('mb-6 flex items-end justify-between gap-4', className)}>
       {/* flex-1: a title field has no width of its own to wrap at. */}
       <div className="min-w-0 flex-1">
-        {subtitle && (
-          <div className="num flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground">
-            {dot && <span className="hidden size-2 rounded-full md:block" style={{ backgroundColor: dot }} />}
-            {subtitle}
-          </div>
-        )}
+        {/* The line is there even with no subtitle: ScreenSkeleton draws it, and a
+            subtitle that comes with data (a count, a breadcrumb) fills it in, so the
+            title never moves. */}
+        <div className="num flex min-h-[1lh] items-center gap-1.5 text-[13px] font-medium text-muted-foreground">
+          {subtitle && dot && <span className="hidden size-2 rounded-full md:block" style={{ backgroundColor: dot }} />}
+          {subtitle}
+        </div>
         <h1
           ref={heading}
           dir="auto"

@@ -231,8 +231,10 @@ function Notifications() {
       </p>
     )
   }
+  // As tall as the switch row below (its 36px icon and button), so the cards
+  // under this one don't move when the check comes back.
   if (push.loading) {
-    return <p className="text-sm text-muted-foreground">Checking…</p>
+    return <p className="flex min-h-9 items-center text-sm text-muted-foreground">Checking…</p>
   }
   if (push.unreachable) {
     return <p className="text-sm text-muted-foreground">Couldn't reach the server to check. Try again in a moment.</p>
@@ -345,7 +347,8 @@ function GoogleCalendar() {
     })
   }
 
-  if (isPending) return <p className="text-sm text-muted-foreground">Checking…</p>
+  // The connect row's height, like Notifications' check.
+  if (isPending) return <p className="flex min-h-9 items-center text-sm text-muted-foreground">Checking…</p>
   if (isError || !status) {
     return (
       <div className="flex items-center justify-between gap-3">
