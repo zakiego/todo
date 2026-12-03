@@ -116,9 +116,11 @@ export async function runTool(ctx: ToolCtx, name: unknown, args: unknown): Promi
 
 async function callTool(ctx: ToolCtx, name: unknown, args: unknown): Promise<ToolResult> {
   const run = await runTool(ctx, name, args)
-  return run.ok
-    ? { content: [{ type: 'text', text: JSON.stringify(run.value, null, 2) }] }
-    : { content: [{ type: 'text', text: run.error }], isError: true }
+  if (!run.ok) return { content: [{ type: 'text', text: run.error }], isError: true }
+  // A tool that returns text (get_playbook's Markdown) goes out as is, not as
+  // a JSON string full of escaped newlines.
+  const text = typeof run.value === 'string' ? run.value : JSON.stringify(run.value, null, 2)
+  return { content: [{ type: 'text', text }] }
 }
 
 function serverInfo(origin: string) {

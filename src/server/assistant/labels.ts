@@ -82,6 +82,7 @@ const fixed = (running: string, done: string): Labeler => ({ running: () => runn
 
 const LABELS: Record<string, Labeler> = {
   whoami: fixed('Checking your account', 'Checked your account'),
+  get_playbook: fixed('Reading the playbook', 'Read the playbook'),
   set_timezone: {
     running: (i) => `Setting your timezone to ${str(i.timezone) ?? 'yours'}`,
     done: (i) => `Set your timezone to ${str(i.timezone) ?? 'yours'}`,
