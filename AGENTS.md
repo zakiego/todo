@@ -440,7 +440,8 @@ generates a pair.
 
 Endpoint `/api/mcp` (stateless JSON-RPC 2.0). Two auth paths, both single-user: OAuth (claude.ai
 connector, via the Better Auth `mcp` plugin) and personal bearer tokens (`todo_live_…` in `mcp_tokens`,
-minted by `pnpm mcp:token`; `mcp_tokens.token` stores the token's SHA-256 hex, `hashToken` in
+made in Settings → Personal tokens (`src/screens/Tokens.tsx`, `src/server/services/tokens.ts`) or minted by
+`pnpm mcp:token`, the same rows either way; `mcp_tokens.token` stores the token's SHA-256 hex, `hashToken` in
 `src/server/mcp/tokens.ts`, never the token). Tools delegate to the services layer. Discovery routes live under
 `src/routes/[.]well-known/`.
 It speaks two protocol eras on the same endpoint: legacy clients open with `initialize` (spec 2025-11-25

@@ -20,6 +20,8 @@ import * as mindmapFns from '@/server/mindmap'
 import * as scratchpadFns from '@/server/scratchpad'
 import * as googleFns from '@/server/google-calendar'
 import * as mcpServerFns from '@/server/mcp-servers'
+import * as tokenFns from '@/server/tokens'
+import type { PersonalTokenRow, TokenInput } from '@/server/services/tokens'
 import { getSession } from '@/server/auth-fns'
 import type { SessionUser } from '@/server/auth-fns'
 import {
@@ -80,6 +82,7 @@ export const qk = {
   googleStatus: ['google-calendar', 'status'] as const,
   googleEvents: (day: string) => ['google-calendar', 'events', day] as const,
   mcpServers: ['mcp-servers'] as const,
+  tokens: ['personal-tokens'] as const,
 }
 
 // ---- Session ----
@@ -1352,5 +1355,59 @@ export function pullMindmapFromServer(qc: QueryClient, id: string): Promise<void
     const m = await mindmapFns.fetchMindmap({ data: { id } })
     patchMindmap(qc, id, { title: m.title })
     return serializeDoc(m)
+  })
+}
+
+// ---- Personal tokens (Settings → Personal tokens) ----
+
+export const tokensQuery = queryOptions({
+  queryKey: qk.tokens,
+  queryFn: () => tokenFns.fetchTokens(),
+  staleTime: 60_000,
+})
+
+/** Makes a token. Its plaintext is in the answer, the one time it's shown. */
+export function useCreateToken() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (data: TokenInput) => tokenFns.createToken({ data }),
+    meta: { inlineError: true },
+    onSuccess: ({ row }) => queryClient.setQueryData<PersonalTokenRow[]>(qk.tokens, (list = []) => [row, ...list]),
+  })
+}
+
+/** Revokes a token behind an Undo toast: it only reaches the server once the toast closes. */
+export function revokeTokenLater(queryClient: QueryClient, token: PersonalTokenRow) {
+  const before = queryClient.getQueryData<PersonalTokenRow[]>(qk.tokens) ?? []
+  const at = Math.max(0, before.findIndex((t) => t.id === token.id))
+  const without = (list: PersonalTokenRow[] = []) => list.filter((t) => t.id !== token.id)
+  const restore = () =>
+    queryClient.setQueryData<PersonalTokenRow[]>(qk.tokens, (list = []) => {
+      const rest = without(list)
+      return [...rest.slice(0, at), token, ...rest.slice(at)]
+    })
+  queryClient.setQueryData<PersonalTokenRow[]>(qk.tokens, without)
+  let settled = false
+  const send = () => {
+    if (settled) return
+    settled = true
+    tokenFns.revokeToken({ data: { id: token.id } }).then(
+      () => queryClient.setQueryData<PersonalTokenRow[]>(qk.tokens, without),
+      () => {
+        restore()
+        toast.error(`Couldn't revoke ${token.label}.`)
+      },
+    )
+  }
+  toast(`Revoked ${token.label}`, {
+    action: {
+      label: 'Undo',
+      onClick: () => {
+        settled = true
+        restore()
+      },
+    },
+    onDismiss: send,
+    onAutoClose: send,
   })
 }

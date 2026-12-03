@@ -35,6 +35,7 @@ import { Route as AppFocusHistoryRouteImport } from './routes/_app/focus_.histor
 import { Route as AppMindmapMindmapIdRouteImport } from './routes/_app/mindmap_.$mindmapId'
 import { Route as AppNotebookNotebookIdRouteImport } from './routes/_app/notebook_.$notebookId'
 import { Route as AppProjectsProjectIdRouteImport } from './routes/_app/projects.$projectId'
+import { Route as AppSettingsTokensRouteImport } from './routes/_app/settings_.tokens'
 import { Route as AppTagsTagIdRouteImport } from './routes/_app/tags_.$tagId'
 import { Route as AppTimerHistoryRouteImport } from './routes/_app/timer_.history'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -172,6 +173,11 @@ const AppProjectsProjectIdRoute = AppProjectsProjectIdRouteImport.update({
   path: '/projects/$projectId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsTokensRoute = AppSettingsTokensRouteImport.update({
+  id: '/settings_/tokens',
+  path: '/settings/tokens',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTagsTagIdRoute = AppTagsTagIdRouteImport.update({
   id: '/tags_/$tagId',
   path: '/tags/$tagId',
@@ -224,6 +230,7 @@ export interface FileRoutesByFullPath {
   '/mindmap/$mindmapId': typeof AppMindmapMindmapIdRoute
   '/notebook/$notebookId': typeof AppNotebookNotebookIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/settings/tokens': typeof AppSettingsTokensRoute
   '/tags/$tagId': typeof AppTagsTagIdRoute
   '/timer/history': typeof AppTimerHistoryRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/mindmap/$mindmapId': typeof AppMindmapMindmapIdRoute
   '/notebook/$notebookId': typeof AppNotebookNotebookIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/settings/tokens': typeof AppSettingsTokensRoute
   '/tags/$tagId': typeof AppTagsTagIdRoute
   '/timer/history': typeof AppTimerHistoryRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -290,6 +298,7 @@ export interface FileRoutesById {
   '/_app/mindmap_/$mindmapId': typeof AppMindmapMindmapIdRoute
   '/_app/notebook_/$notebookId': typeof AppNotebookNotebookIdRoute
   '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/_app/settings_/tokens': typeof AppSettingsTokensRoute
   '/_app/tags_/$tagId': typeof AppTagsTagIdRoute
   '/_app/timer_/history': typeof AppTimerHistoryRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -324,6 +333,7 @@ export interface FileRouteTypes {
     | '/mindmap/$mindmapId'
     | '/notebook/$notebookId'
     | '/projects/$projectId'
+    | '/settings/tokens'
     | '/tags/$tagId'
     | '/timer/history'
     | '/api/auth/$'
@@ -356,6 +366,7 @@ export interface FileRouteTypes {
     | '/mindmap/$mindmapId'
     | '/notebook/$notebookId'
     | '/projects/$projectId'
+    | '/settings/tokens'
     | '/tags/$tagId'
     | '/timer/history'
     | '/api/auth/$'
@@ -389,6 +400,7 @@ export interface FileRouteTypes {
     | '/_app/mindmap_/$mindmapId'
     | '/_app/notebook_/$notebookId'
     | '/_app/projects/$projectId'
+    | '/_app/settings_/tokens'
     | '/_app/tags_/$tagId'
     | '/_app/timer_/history'
     | '/api/auth/$'
@@ -594,6 +606,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsProjectIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings_/tokens': {
+      id: '/_app/settings_/tokens'
+      path: '/settings/tokens'
+      fullPath: '/settings/tokens'
+      preLoaderRoute: typeof AppSettingsTokensRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/tags_/$tagId': {
       id: '/_app/tags_/$tagId'
       path: '/tags/$tagId'
@@ -651,6 +670,7 @@ interface AppRouteChildren {
   AppMindmapMindmapIdRoute: typeof AppMindmapMindmapIdRoute
   AppNotebookNotebookIdRoute: typeof AppNotebookNotebookIdRoute
   AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
+  AppSettingsTokensRoute: typeof AppSettingsTokensRoute
   AppTagsTagIdRoute: typeof AppTagsTagIdRoute
   AppTimerHistoryRoute: typeof AppTimerHistoryRoute
 }
@@ -674,6 +694,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMindmapMindmapIdRoute: AppMindmapMindmapIdRoute,
   AppNotebookNotebookIdRoute: AppNotebookNotebookIdRoute,
   AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
+  AppSettingsTokensRoute: AppSettingsTokensRoute,
   AppTagsTagIdRoute: AppTagsTagIdRoute,
   AppTimerHistoryRoute: AppTimerHistoryRoute,
 }

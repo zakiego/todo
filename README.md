@@ -84,7 +84,7 @@ pnpm run deploy
 
 To deploy on every push to `main`, connect the Worker to your repo with Cloudflare Workers Builds. Set its deploy command to `wrangler d1 migrations apply oslo --remote && wrangler deploy`, so a failing build never migrates production.
 
-Personal tokens for MCP and REST clients come from the CLI:
+Personal tokens for MCP and REST clients, and for the desktop app, come from Settings → Personal tokens (`/app/settings/tokens`), or from the CLI:
 
 ```bash
 pnpm mcp:token --email you@example.com --remote                       # a full token

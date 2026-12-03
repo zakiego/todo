@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { Bell, BellOff, CalendarDays, CalendarOff, LayoutList, List, LogOut, Monitor, Moon, Sun } from 'lucide-react'
+import { Bell, BellOff, CalendarDays, CalendarOff, KeyRound, LayoutList, List, LogOut, Monitor, Moon, Sun } from 'lucide-react'
 import { InstallSteps } from '@/components/InstallHint'
 import { McpServers } from '@/components/McpServers'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -158,9 +159,13 @@ export function Settings() {
                 </code>
               </div>
               <p className="text-muted-foreground">
-                Connect from the Claude web/desktop connector (OAuth), or mint a personal token for the CLI
-                with <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">pnpm mcp:token --email {user?.email ?? 'you@example.com'}</code>.
+                Connect from the Claude web/desktop connector (OAuth), or sign in the desktop app, the CLI or another
+                client with a personal token.
               </p>
+              <Button variant="outline" className="self-start" render={<Link to="/settings/tokens" />}>
+                <KeyRound />
+                Personal tokens
+              </Button>
             </div>
           </Section>
         )}
