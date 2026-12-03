@@ -251,7 +251,8 @@ function NotebookCard() {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold">Notebook</span>
-        <span className="block truncate text-[13px] text-muted-foreground">{meta}</span>
+        {/* meta is empty while the list loads: min-h holds its line so the cards below stay put */}
+        <span className="block min-h-[1lh] truncate text-[13px] text-muted-foreground">{meta}</span>
       </span>
       <ChevronRight className="size-4 shrink-0 text-muted-foreground/60 rtl:rotate-180" aria-hidden />
     </Link>
@@ -277,7 +278,7 @@ function MindmapCard() {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold">Mindmaps</span>
-        <span className="block truncate text-[13px] text-muted-foreground">{meta}</span>
+        <span className="block min-h-[1lh] truncate text-[13px] text-muted-foreground">{meta}</span>
       </span>
       <ChevronRight className="size-4 shrink-0 text-muted-foreground/60 rtl:rotate-180" aria-hidden />
     </Link>
