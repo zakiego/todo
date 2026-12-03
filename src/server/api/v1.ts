@@ -8,6 +8,7 @@ import type { DB } from '@/db'
 import { extractToken, lookupToken } from '@/server/mcp/tokens'
 import type { PersonalToken } from '@/server/mcp/tokens'
 import { runTool } from '@/server/mcp/server'
+import { ACCOUNT_ENDPOINTS, handleAccount } from './account'
 
 export interface V1Deps {
   db: DB
@@ -15,6 +16,8 @@ export interface V1Deps {
   d1: D1Database
   /** Called once the token checks out, e.g. to stamp its last use. */
   onAuthenticated?: (token: PersonalToken) => void
+  /** Whether the assistant is set up, for GET chat/threads. */
+  chatEnabled?: boolean
 }
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
@@ -156,11 +159,15 @@ export async function handleV1(request: Request, path: string, deps: V1Deps): Pr
         endpoints: [
           { method: 'GET', path: '/api/v1/changes', summary: 'The changes feed: ?cursor=&limit=.' },
           ...ENDPOINTS.map((e) => ({ method: e.method, path: `/api/v1/${e.path}`, summary: e.summary })),
+          ...ACCOUNT_ENDPOINTS.map((e) => ({ method: e.method, path: `/api/v1/${e.path}`, summary: e.summary })),
         ],
       },
       200,
     )
   }
+
+  const account = await handleAccount(request, path, token, deps)
+  if (account) return account
 
   const found = match(request.method, path)
   if ('allow' in found) {

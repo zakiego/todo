@@ -14,6 +14,7 @@ row scoped by `user_id`; tasks group into projects or the Inbox. The human-facin
 - `src/lib/`: code shared by client and server, mostly pure and tested. `src/hooks/`: React hooks.
 - `src/db/schema.ts` and `drizzle/migrations/`: the D1 schema and its generated migrations.
 - `src/worker.ts`: the Worker entry (fetch, legacy redirects, cron). `src/sw.js`: the service worker.
+- `apps/desktop/`: the desktop app, native Go UI on MyGo (`apps/desktop/README.md`). It talks to `/api/mcp` with a personal token, so a tool rename there breaks it.
 - `apps/site/`: the docs (Next.js + Fumadocs) and the changelog. The landing page at `/` is the app's own
   (`src/screens/Welcome.tsx`).
 - `docs/style/`: the shared writing, code, UI and git rules. `scripts/`: dev, token, release and style scripts.
@@ -440,7 +441,8 @@ generates a pair.
 
 Endpoint `/api/mcp` (stateless JSON-RPC 2.0). Two auth paths, both single-user: OAuth (claude.ai
 connector, via the Better Auth `mcp` plugin) and personal bearer tokens (`todo_live_…` in `mcp_tokens`,
-minted by `pnpm mcp:token`; `mcp_tokens.token` stores the token's SHA-256 hex, `hashToken` in
+made in Settings → Personal tokens (`src/screens/Tokens.tsx`, `src/server/services/tokens.ts`) or minted by
+`pnpm mcp:token`, the same rows either way; `mcp_tokens.token` stores the token's SHA-256 hex, `hashToken` in
 `src/server/mcp/tokens.ts`, never the token). Tools delegate to the services layer. Discovery routes live under
 `src/routes/[.]well-known/`.
 It speaks two protocol eras on the same endpoint: legacy clients open with `initialize` (spec 2025-11-25
@@ -483,7 +485,9 @@ Agents drive the Focus timer and the countdown Timer through MCP tools (`get_foc
 `focus_action`, `get_timer`, `start_timer`, `timer_action`, `list_timer_runs`, plus the session edit,
 delete and pad tools), and the same tools are REST endpoints under `/api/v1/*` (`src/routes/api/v1/$.ts`
 → `src/server/api/v1.ts`, a table of `{ method, path, tool }` run through `runTool`, `full` tokens only).
-Add an endpoint there rather than a second handler, so the two never drift. An agent has no device: its
+Add an endpoint there rather than a second handler, so the two never drift. What isn't a tool (personal tokens, the
+assistant's conversations) is `src/server/api/account.ts`, behind the same token check, and `/api/chat`
+takes a full token as well as the session, which is how the desktop app reaches the assistant. An agent has no device: its
 taps happen at the server's "now" and the pads go as saved. They go through the same writes a tap uses
 (`startFocusSession` / `runFocusCommand` for Focus, `putTimer` / `handTimerPads` for the Timer, wrapped in
 `startFocusNow` / `runFocusAction` in the focus service and `src/server/services/timer-control.ts`), so the
