@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import './stage.css'
 import { checkSeam, createAct, Stopped, type Script } from './act'
 import { Cursor, ripple as spawnRipple, type CursorKind, type CursorStyle } from './cursor'
@@ -117,6 +117,12 @@ export function Stage<S extends object>({
   // On touch, play once rather than assuming the script has a loop seam.
   const play: Play = playProp === 'hover' && typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches ? 'once' : playProp
   const [layout, setLayout] = useState<Layout>('wide')
+  // Until the fit box is measured (the server's render, and the page before
+  // hydration), CSS picks the layout, the scale and the height from the box's
+  // width, so the stage paints at its final size and nothing below it moves
+  // when the script takes over.
+  const [measured, setMeasured] = useState(false)
+  const fitId = useId()
   const layoutRef = useRef(layout)
   layoutRef.current = layout
   // Where the cursor rests, for the layout showing
@@ -125,7 +131,6 @@ export function Stage<S extends object>({
     return typeof at === 'object' && 'wide' in at ? at[layoutRef.current] : at
   }
   const [grows, setGrows] = useState(false)
-  const designW = layout === 'compact' && compact ? compact.width : width
   const designH = layout === 'compact' && compact ? compact.height : height
 
   const fitRef = useRef<HTMLDivElement>(null)
@@ -189,6 +194,7 @@ export function Stage<S extends object>({
       // A design narrower than its box (a compact layout, or a stage that has
       // stopped at its design size) sits in the middle of it, not at its left
       setInset(Math.max(0, (w - dw * s) / 2))
+      setMeasured(true)
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -565,13 +571,29 @@ export function Stage<S extends object>({
   }, [state]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const look = useMemo(() => ({ theme, palette, fidelity, layout }), [theme, palette, fidelity, layout])
+  const compactLook = useMemo(() => ({ theme, palette, fidelity, layout: 'compact' as const }), [theme, palette, fidelity])
   const showCursor = cursor && (!script || !still || cursor.still)
+  // A stage that may grow past its design size waits for the measure, as before.
+  const sizing = !measured && !fillProp
 
-  return (
-    <div ref={fitRef} className={`ss-fit${className ? ` ${className}` : ''}`} style={{ maxWidth: grows ? undefined : width, height: designH * scale }}>
+  // `pre` is the compact copy drawn beside the primary stage until the measure,
+  // so CSS can show whichever layout the box's width calls for.
+  const renderStage = (at: Layout, pre?: 'compact') => {
+    const w = at === 'compact' && compact ? compact.width : width
+    const h = at === 'compact' && compact ? compact.height : height
+    // Before the measure, the scale and the centring come from the box's width
+    // (100cqw) instead of `scale` and `inset`: min(1, box / design).
+    const sizingStyle: CSSProperties = {
+      transform: `scale(min(1, tan(atan2(100cqw, ${w}px))))`,
+      marginLeft: at === 'compact' ? `max(0px, (100cqw - min(${w}px, 100cqw)) / 2)` : undefined,
+    }
+    return (
       <div
-        ref={rootRef}
+        key={pre ? 'pre-compact' : 'stage'}
+        ref={pre ? undefined : rootRef}
+        aria-hidden={pre ? true : undefined}
         className="ss-stage"
+        data-ss-pre={sizing ? at : undefined}
         data-specimen={specimen || undefined}
         data-unframed={unframed || undefined}
         data-still={still || undefined}
@@ -580,12 +602,11 @@ export function Stage<S extends object>({
         data-palette={palette}
         data-greys={greys === 'cool' ? 'cool' : undefined}
         data-fidelity={fidelity}
-        data-layout={layout}
+        data-layout={at}
         style={{
-          width: designW,
-          height: designH,
-          marginLeft: inset || undefined,
-          transform: `scale(${scale})`,
+          width: w,
+          height: h,
+          ...(sizing ? sizingStyle : { marginLeft: inset || undefined, transform: `scale(${scale})` }),
           ...tokens,
           ...(accent ? { ['--ss-accent' as string]: accent, ['--ss-accent-2' as string]: accent, ['--ss-accent-soft' as string]: `color-mix(in srgb, ${accent} 14%, transparent)` } : null),
         }}
@@ -602,11 +623,37 @@ export function Stage<S extends object>({
           />
         )}
         <StillContext.Provider value={still}>
-          <LookContext.Provider value={look}>{children(state, rectFor, layout)}</LookContext.Provider>
+          <LookContext.Provider value={pre ? compactLook : look}>{children(state, rectFor, at)}</LookContext.Provider>
         </StillContext.Provider>
-        {script && <Keycaps rows={[lastKeys, keys]} at={typeof keysAt === 'string' ? keysAt : keysAt[layout]} />}
-        {showCursor && <Cursor cursorRef={cursorRef} style={cursor!.style} kind={kind} />}
+        {!pre && script && <Keycaps rows={[lastKeys, keys]} at={typeof keysAt === 'string' ? keysAt : keysAt[at]} />}
+        {!pre && showCursor && <Cursor cursorRef={cursorRef} style={cursor!.style} kind={kind} />}
       </div>
+    )
+  }
+
+  if (sizing) {
+    // The container query can't read a custom property, so each stage writes
+    // its own breakpoint. The box's height comes from the sizer's aspect ratio.
+    const sel = `[data-ss-fit="${fitId}"]`
+    let rules = `${sel} > .ss-sizer {aspect-ratio: ${width} / ${height}}`
+    if (compact) {
+      rules +=
+        `@container (width < ${compact.below}px) {${sel} > [data-ss-pre="wide"] {display: none} ${sel} > .ss-sizer {width: min(100%, ${compact.width}px); aspect-ratio: ${compact.width} / ${compact.height}}}` +
+        `@container (width >= ${compact.below}px) {${sel} > [data-ss-pre="compact"] {display: none}}`
+    }
+    return (
+      <div ref={fitRef} className={`ss-fit${className ? ` ${className}` : ''}`} data-ss-fit={fitId} data-sizing="" style={{ maxWidth: width }}>
+        {renderStage('wide')}
+        {compact && renderStage('compact', 'compact')}
+        <span key="sizer" className="ss-sizer" aria-hidden />
+        <style key="rules" dangerouslySetInnerHTML={{ __html: rules }} />
+      </div>
+    )
+  }
+
+  return (
+    <div ref={fitRef} className={`ss-fit${className ? ` ${className}` : ''}`} style={{ maxWidth: grows ? undefined : width, height: designH * scale }}>
+      {renderStage(layout)}
     </div>
   )
 }
