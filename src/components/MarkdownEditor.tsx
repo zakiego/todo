@@ -6,12 +6,14 @@ import {
   EditorSelection,
   EditorState,
   Facet,
+  MapMode,
   Prec,
   StateEffect,
   StateField,
   Transaction,
   type Line,
   type Range,
+  type TransactionSpec,
 } from '@codemirror/state'
 import {
   Decoration,
@@ -240,16 +242,9 @@ export function MarkdownEditor({
     const current = editor.current
     if (!current) return
     const { view } = current
-    const before = view.state.doc.toString()
-    if (before === value) return
-    const { start, end, text } = textEdit(before, value)
-    // The remembered folds go back on with it, found again in the new text.
-    const changes = { from: start, to: end, insert: text }
-    view.dispatch({
-      changes,
-      effects: restoreFolds(view.state.update({ changes }).state, current.foldKey),
-      annotations: [External.of(true), Transaction.addToHistory.of(false)],
-    })
+    const change = outsideChange(view.state, value, current.foldKey)
+    if (!change) return
+    view.dispatch(change)
     // Undo can't step back across text it didn't make.
     view.dispatch({ effects: current.history.reconfigure([]) })
     view.dispatch({ effects: current.history.reconfigure(history()) })
@@ -634,6 +629,40 @@ function restoreFolds(state: EditorState, key: string | undefined): StateEffect<
   if (saved.length === 0) return []
   const { doc } = state
   return [setFolds.of(placeFolds(saved, (n) => doc.line(n).text, doc.lines))]
+}
+
+/**
+ * The text swapped for `value` from outside (the server's copy, another device,
+ * the assistant), folded as it was. A fold stays on its line even when that
+ * line's own text changed (a box ticked, a word fixed), which its remembered
+ * hash alone can't find, and the remembered ones go back on too. Null when
+ * nothing changed.
+ */
+export function outsideChange(state: EditorState, value: string, foldKey?: string): TransactionSpec | null {
+  const before = state.doc.toString()
+  if (before === value) return null
+  const { start, end, text } = textEdit(before, value)
+  const changes = state.changes({ from: start, to: end, insert: text })
+  const next = state.update({ changes }).state
+  const lines = new Set<number>()
+  state.field(folds).between(0, state.doc.length, (from) => {
+    // Its "…" sits at the end of its line. Gone with the line, it goes too.
+    const at = changes.mapPos(from, -1, MapMode.TrackDel)
+    if (at !== null) lines.add(next.doc.lineAt(at).number)
+  })
+  for (const e of restoreFolds(next, foldKey)) for (const n of e.value) lines.add(n)
+  return {
+    changes,
+    effects: setFolds.of([...lines]),
+    annotations: [External.of(true), Transaction.addToHistory.of(false)],
+  }
+}
+
+/** The folding on its own, for tests: the field, how to fold lines, and which are. */
+export const foldingForTests = {
+  extension: () => [NumberTicks.of(false), folds],
+  fold: (lines: readonly number[]) => setFolds.of(lines),
+  folded: (state: EditorState) => foldedLines(state).map((f) => f.line),
 }
 
 // The folded lines, as fold-memory keeps them.
