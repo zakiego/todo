@@ -6,6 +6,7 @@ import { env, waitUntil } from 'cloudflare:workers'
 import { getDb } from '@/db'
 import { handleV1 } from '@/server/api/v1'
 import { stampTokenUse } from '@/server/mcp/tokens'
+import { chatEnabled, type ChatEnv } from '@/server/assistant/model'
 
 function handle({ request, params }: { request: Request; params: { _splat?: string } }): Promise<Response> {
   const db = getDb()
@@ -13,6 +14,7 @@ function handle({ request, params }: { request: Request; params: { _splat?: stri
     db,
     d1: env.DB,
     onAuthenticated: (token) => waitUntil(stampTokenUse(db, token.tokenId)),
+    chatEnabled: chatEnabled(env as unknown as ChatEnv),
   })
 }
 

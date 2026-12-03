@@ -111,3 +111,32 @@ describe('focus and the pads', () => {
     expect(await call('GET', 'todo-pad')).toMatchObject({ body: { text: '- [ ] two' } })
   })
 })
+
+describe('account endpoints', () => {
+  it('lists, makes and revokes personal tokens', async () => {
+    const list = await call('GET', 'tokens')
+    expect(list.status).toBe(200)
+    expect(list.body.map((t: { label: string }) => t.label).sort()).toEqual(['full', 'recall'])
+    const made = await call('POST', 'tokens', { label: 'Desktop app' })
+    expect(made.status).toBe(201)
+    expect(made.body.token).toMatch(/^todo_live_/)
+    expect((await call('GET', 'timer', undefined, made.body.token)).status).toBe(200)
+    expect((await call('DELETE', `tokens/${made.body.row.id}`)).status).toBe(200)
+    expect((await call('GET', 'timer', undefined, made.body.token)).status).toBe(401)
+  })
+
+  it("won't revoke the token the request signed in with, or make one without a name", async () => {
+    expect((await call('DELETE', 'tokens/tok_full')).status).toBe(400)
+    expect((await call('POST', 'tokens', { label: '' })).status).toBe(400)
+  })
+
+  it('needs a full token', async () => {
+    expect((await call('GET', 'tokens', undefined, READ)).status).toBe(403)
+    expect((await call('GET', 'chat/threads', undefined, READ)).status).toBe(403)
+  })
+
+  it("lists the assistant's conversations", async () => {
+    expect(await call('GET', 'chat/threads')).toMatchObject({ status: 200, body: { enabled: false, threads: [] } })
+    expect((await call('GET', 'chat/threads/nope')).status).toBe(404)
+  })
+})

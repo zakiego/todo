@@ -1,13 +1,15 @@
 // The assistant chat's endpoint. POST a ChatRequest (src/lib/chat.ts) and the
 // reply streams back as server-sent events, one ChatEvent per `data:` line,
 // until the turn ends. DELETE { threadId, requestId } stops that reply. The
-// session cookie says who's asking, as it does for the app's server functions;
-// there's no CORS, so only the app can call it.
+// session cookie says who's asking, as it does for the app's server functions,
+// or a full personal token for the desktop app; there's no CORS, so no other
+// page can call it.
 import { createFileRoute } from '@tanstack/react-router'
 import { env, waitUntil } from 'cloudflare:workers'
 import { z } from 'zod'
 import { getDb } from '@/db'
 import { getAuth } from '@/lib/auth'
+import { extractToken, lookupToken, stampTokenUse } from '@/server/mcp/tokens'
 import {
   CHAT_EFFORT_IDS,
   CHAT_MESSAGE_MAX,
@@ -53,21 +55,31 @@ const HEARTBEAT_MS = 5000
 
 const signedOut = () => json({ error: 'Sign in again to use the assistant.' }, 401)
 
+// Who's asking: the session, or a full personal token (the desktop app).
+async function askerId(request: Request): Promise<string | null> {
+  const session = await getAuth().api.getSession({ headers: request.headers })
+  if (session) return session.user.id
+  const token = await lookupToken(getDb(), extractToken(request))
+  if (!token || token.scope !== 'full') return null
+  waitUntil(stampTokenUse(getDb(), token.tokenId))
+  return token.userId
+}
+
 // Stop is a request of its own because a closed connection doesn't always
 // reach the Worker (behind the dev server it never does). The turn picks it up
 // when it next checks in (runTurn).
 async function handleStop(request: Request): Promise<Response> {
-  const session = await getAuth().api.getSession({ headers: request.headers })
-  if (!session) return signedOut()
+  const userId = await askerId(request)
+  if (!userId) return signedOut()
   const parsed = chatSvc.stopInput.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return json({ error: 'Bad request' }, 400)
-  await chatSvc.requestStop(getDb(), session.user.id, parsed.data.threadId, parsed.data.requestId)
+  await chatSvc.requestStop(getDb(), userId, parsed.data.threadId, parsed.data.requestId)
   return new Response(null, { status: 204 })
 }
 
 async function handlePost(request: Request): Promise<Response> {
-  const session = await getAuth().api.getSession({ headers: request.headers })
-  if (!session) return signedOut()
+  const userId = await askerId(request)
+  if (!userId) return signedOut()
   const model = chatModelFor(env as unknown as ChatEnv)
   if (!model) return json({ error: "The assistant isn't set up: GATEWAY_KEY is missing." }, 503)
 
@@ -101,11 +113,11 @@ async function handlePost(request: Request): Promise<Response> {
     {
       db: getDb(),
       d1: env.DB,
-      userId: session.user.id,
+      userId,
       model,
       emit,
       signal: stop.signal,
-      externalTools: () => externalTools(getDb(), session.user.id, env.BETTER_AUTH_SECRET),
+      externalTools: () => externalTools(getDb(), userId, env.BETTER_AUTH_SECRET),
     },
     parsed.data,
   )

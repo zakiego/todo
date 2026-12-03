@@ -484,7 +484,9 @@ Agents drive the Focus timer and the countdown Timer through MCP tools (`get_foc
 `focus_action`, `get_timer`, `start_timer`, `timer_action`, `list_timer_runs`, plus the session edit,
 delete and pad tools), and the same tools are REST endpoints under `/api/v1/*` (`src/routes/api/v1/$.ts`
 → `src/server/api/v1.ts`, a table of `{ method, path, tool }` run through `runTool`, `full` tokens only).
-Add an endpoint there rather than a second handler, so the two never drift. An agent has no device: its
+Add an endpoint there rather than a second handler, so the two never drift. What isn't a tool (personal tokens, the
+assistant's conversations) is `src/server/api/account.ts`, behind the same token check, and `/api/chat`
+takes a full token as well as the session, which is how the desktop app reaches the assistant. An agent has no device: its
 taps happen at the server's "now" and the pads go as saved. They go through the same writes a tap uses
 (`startFocusSession` / `runFocusCommand` for Focus, `putTimer` / `handTimerPads` for the Timer, wrapped in
 `startFocusNow` / `runFocusAction` in the focus service and `src/server/services/timer-control.ts`), so the

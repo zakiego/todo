@@ -28,6 +28,18 @@ curl -H 'Authorization: Bearer todo_live_…' 'https://todo.zakiego.com/api/v1/t
 | GET / PATCH | `/api/v1/scratchpad` | `get_scratchpad` / `update_scratchpad` |
 | GET / PATCH | `/api/v1/todo-pad` | `get_todo_pad` / `update_todo_pad` |
 
+The account endpoints aren't MCP tools, on purpose: an assistant has no business minting tokens or reading its own
+transcripts. The desktop app uses them for Settings → Personal tokens and the assistant panel.
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| GET / POST | `/api/v1/tokens` | Your personal tokens / make one (`{ "label", "scope" }`); the token is in the answer, once |
+| DELETE | `/api/v1/tokens/:id` | Revoke one (not the token the request signed in with) |
+| GET | `/api/v1/chat/threads` | The assistant's conversations, and whether it's set up |
+| GET / DELETE | `/api/v1/chat/threads/:id` | One conversation / delete it |
+
+The assistant's replies stream from `POST /api/chat`, which takes a full token as well as the web app's session.
+
 A read takes its arguments from the query string, a write from a JSON object body. Errors are
 `{ "error": "…" }`: 401 for a missing or bad key, 403 for a read-only key, 404 for an unknown path or a
 session that isn't there, 405 (with `Allow`) for a wrong method, and 400 with the reason for bad input.
