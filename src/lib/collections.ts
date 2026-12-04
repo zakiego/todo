@@ -6,10 +6,10 @@
 //
 // Every write costs one server round trip. A handler sends it, writes the
 // server's response for that row straight into the collection
-// (utils.writeUpsert / writeDelete) and returns `{ refetch: false }`, so nothing
-// refetches after a write. Fields that depend on other rows (sub-task counts,
-// blockers, a sub-task's project, project badges) are derived on read in
-// src/hooks/queries.ts rather than patched here.
+// (utils.writeUpsert / writeDelete) instead of refetching the query. Fields
+// that depend on other rows (sub-task counts, blockers, a sub-task's project,
+// project badges) are derived on read in src/hooks/queries.ts rather than
+// patched here.
 //
 // Collections are client-only. The `_app` layout route sets `ssr: false` and
 // preloads them in its loader (running a collection's sync/preload on the server
@@ -296,7 +296,6 @@ export const taskCollection = createCollection(
           }),
         ),
       )
-      return { refetch: false }
     },
     onUpdate: async ({ transaction }) => {
       await Promise.all(
@@ -375,7 +374,6 @@ export const taskCollection = createCollection(
           }),
         ),
       )
-      return { refetch: false }
     },
     onDelete: async ({ transaction }) => {
       await Promise.all(
@@ -389,7 +387,6 @@ export const taskCollection = createCollection(
       // The server also orphans the task's children and drops its blocker
       // edges. Reads already treat a missing parent or blocker as gone
       // (deriveRelations), so there is nothing else to write.
-      return { refetch: false }
     },
   }),
 )
@@ -418,7 +415,6 @@ export const projectCollection = createCollection(
           }),
         ),
       )
-      return { refetch: false }
     },
     onUpdate: async ({ transaction }) => {
       await Promise.all(
@@ -436,7 +432,6 @@ export const projectCollection = createCollection(
           }),
         ),
       )
-      return { refetch: false }
     },
     onDelete: async ({ transaction }) => {
       await Promise.all(
@@ -467,7 +462,6 @@ export const projectCollection = createCollection(
           }),
         ),
       )
-      return { refetch: false }
     },
   }),
 )
@@ -500,7 +494,6 @@ export const tagCollection = createCollection(
       } finally {
         for (const t of rows) if (sendingTags.get(t.id) === sending) sendingTags.delete(t.id)
       }
-      return { refetch: false }
     },
     onUpdate: async ({ transaction }) => {
       await Promise.all(
@@ -518,7 +511,6 @@ export const tagCollection = createCollection(
           }),
         ),
       )
-      return { refetch: false }
     },
     onDelete: async ({ transaction }) => {
       await Promise.all(
@@ -533,7 +525,6 @@ export const tagCollection = createCollection(
           }),
         ),
       )
-      return { refetch: false }
     },
   }),
 )
@@ -599,7 +590,6 @@ export const focusCollection = createCollection(
           }),
         ),
       )
-      return { refetch: false }
     },
     onDelete: async ({ transaction }) => {
       await Promise.all(
@@ -610,7 +600,6 @@ export const focusCollection = createCollection(
           }),
         ),
       )
-      return { refetch: false }
     },
   }),
 )
