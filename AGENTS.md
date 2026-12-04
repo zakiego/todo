@@ -134,7 +134,7 @@ Repo workflows live in `.agents/skills/` (`.claude/skills` links there). Use the
 - **The app lives under `/app` in the address bar, and nowhere else.** Routes, links and
   `location.pathname` keep their short paths (`/`, `/focus`); the router's `rewrite` (`src/router.tsx`)
   maps them with `src/lib/app-paths.ts`: the app's `/` is `/app`, `/focus` is `/app/focus`, the
-  `/welcome` route is served at `/`, and sign-in, `/api` and `/.well-known` keep their own URLs. Server
+  `/welcome` route is served at `/`, and sign-in, `/consent`, `/api` and `/.well-known` keep their own URLs. Server
   routes match on the rewritten path too. A URL that leaves the router (a push's `url`, a feed link, Better
   Auth's `callbackURL`) goes through `appPath` / `appUrl`. Old links (`/focus`, `/?task=…`, `/welcome`)
   get a 308 from `src/worker.ts` (`legacyRedirect`). The gate reads a cached session (`sessionQuery`
@@ -440,11 +440,18 @@ generates a pair.
 ## MCP
 
 Endpoint `/api/mcp` (stateless JSON-RPC 2.0). Two auth paths, both single-user: OAuth (claude.ai
-connector, via the Better Auth `mcp` plugin) and personal bearer tokens (`todo_live_…` in `mcp_tokens`,
+connector, `@better-auth/mcp`, set up in `src/lib/mcp-oauth.ts`) and personal bearer tokens (`todo_live_…` in `mcp_tokens`,
 made in Settings → Personal tokens (`src/screens/Tokens.tsx`, `src/server/services/tokens.ts`) or minted by
 `pnpm mcp:token`, the same rows either way; `mcp_tokens.token` stores the token's SHA-256 hex, `hashToken` in
-`src/server/mcp/tokens.ts`, never the token). Tools delegate to the services layer. Discovery routes live under
-`src/routes/[.]well-known/`.
+`src/server/mcp/tokens.ts`, never the token). Tools delegate to the services layer.
+**OAuth:** clients register themselves (`/api/auth/oauth2/register`), and the first authorize for a client
+asks on `/consent` (`src/screens/Consent.tsx`); the stored consent lets later ones through. Access tokens
+are JWTs bound to `<origin>/api/mcp` and signed with the `jwks` keys, and `requireMcpAuth` checks them in
+`src/routes/api/mcp.ts` (the user is `sub`). The issuer is the bare origin, so discovery is at the root:
+`src/routes/[.]well-known/$.ts` hands every `/.well-known/*` request to Better Auth, which serves the
+authorization-server and protected-resource documents. `/login` and `/consent` send the signed authorize
+query back with the sign-in or the answer, read before the router rewrites the address bar
+(`src/lib/oauth-query.ts`). The OAuth tables and `jwks` are blocked from the `query` tool.
 It speaks two protocol eras on the same endpoint: legacy clients open with `initialize` (spec 2025-11-25
 and earlier), and spec 2026-07-28 clients send the version in every request's `_meta` and call
 `server/discover` instead. `src/server/mcp/protocol.ts` tells them apart and checks the mirrored

@@ -15,7 +15,7 @@ mcporter call todo.agenda --args '{"date":"2026-07-01"}'
 
 There are two auth paths, both scoped to one user:
 
-1. claude.ai connector (OAuth): add the app URL as a custom connector and sign in when prompted.
+1. claude.ai connector (OAuth): add `https://<your-app>/api/mcp` as a custom connector, sign in when prompted, and press Allow on the consent screen. It asks once; after that the connector reconnects without asking.
 2. Personal bearer token (`todo_live_…`): for `mcporter`, Claude Code and other clients.
 
 `pnpm mcp:token` prints a token and an `~/.mcporter/mcporter.json` snippet. The database keeps only the token's SHA-256 hash, so copy the token then. Tokens minted before that change are hashed in place by `pnpm mcp:token --hash-existing` (add `--remote` for prod). Then:

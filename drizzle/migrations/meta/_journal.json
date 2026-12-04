@@ -232,6 +232,20 @@
       "when": 1795509655358,
       "tag": "0032_mcp_servers",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1796405515762,
+      "tag": "0033_drop_oauth_v1",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1796405516775,
+      "tag": "0034_oauth_provider",
+      "breakpoints": true
     }
   ]
 }

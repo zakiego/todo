@@ -621,48 +621,198 @@ export interface McpRemoteTool {
   inputSchema: Record<string, unknown>
 }
 
-// ---- OAuth / OIDC provider (Better Auth `mcp` plugin) ----
-// Lets MCP clients (e.g. the claude.ai connector) authenticate via OAuth 2.0.
-// Property names must match Better Auth's oidc-provider schema; SQL columns are
-// snake_case. Nullable where Better Auth may omit a value.
-export const oauthApplication = sqliteTable('oauth_application', {
+// ---- OAuth 2.1 provider (`@better-auth/mcp`, built on `@better-auth/oauth-provider`) ----
+// Lets MCP clients (e.g. the claude.ai connector) sign in with OAuth. Property
+// names must match the oauth-provider and jwt plugin schemas; SQL columns are
+// snake_case. Nullable where Better Auth may omit a value. Better Auth writes
+// list and object fields (`string[]`, `json`) as JSON text itself, so those
+// are plain text columns here, not Drizzle's json mode, which would encode
+// them twice.
+export const oauthClient = sqliteTable(
+  'oauth_client',
+  {
+    id: text('id').primaryKey(),
+    clientId: text('client_id').notNull().unique(),
+    clientSecret: text('client_secret'),
+    clientDiscoveryId: text('client_discovery_id'),
+    disabled: integer('disabled', { mode: 'boolean' }).default(false),
+    skipConsent: integer('skip_consent', { mode: 'boolean' }),
+    enableEndSession: integer('enable_end_session', { mode: 'boolean' }),
+    subjectType: text('subject_type'),
+    scopes: text('scopes'),
+    clientCredentialsScopes: text('client_credentials_scopes'),
+    userId: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: integer('created_at', { mode: 'timestamp' }),
+    updatedAt: integer('updated_at', { mode: 'timestamp' }),
+    name: text('name'),
+    uri: text('uri'),
+    icon: text('icon'),
+    contacts: text('contacts'),
+    tos: text('tos'),
+    policy: text('policy'),
+    softwareId: text('software_id'),
+    softwareVersion: text('software_version'),
+    softwareStatement: text('software_statement'),
+    redirectUris: text('redirect_uris').notNull(),
+    postLogoutRedirectUris: text('post_logout_redirect_uris'),
+    backchannelLogoutUri: text('backchannel_logout_uri'),
+    backchannelLogoutSessionRequired: integer('backchannel_logout_session_required', { mode: 'boolean' }),
+    tokenEndpointAuthMethod: text('token_endpoint_auth_method'),
+    applicationType: text('application_type'),
+    jwks: text('jwks'),
+    jwksUri: text('jwks_uri'),
+    grantTypes: text('grant_types'),
+    responseTypes: text('response_types'),
+    requirePKCE: integer('require_pkce', { mode: 'boolean' }),
+    dpopBoundAccessTokens: integer('dpop_bound_access_tokens', { mode: 'boolean' }).default(false),
+    referenceId: text('reference_id'),
+    metadata: text('metadata'),
+  },
+  (t) => [index('oauth_client_user_id_idx').on(t.userId)],
+)
+
+// A protected resource tokens can be bound to. The MCP endpoint is the only
+// one; the plugin adds its row on start-up.
+export const oauthResource = sqliteTable('oauth_resource', {
   id: text('id').primaryKey(),
-  name: text('name'),
-  icon: text('icon'),
+  identifier: text('identifier').notNull().unique(),
+  name: text('name').notNull(),
+  accessTokenTtl: integer('access_token_ttl'),
+  refreshTokenTtl: integer('refresh_token_ttl'),
+  signingAlgorithm: text('signing_algorithm'),
+  signingKeyId: text('signing_key_id'),
+  allowedScopes: text('allowed_scopes'),
+  customClaims: text('custom_claims'),
+  dpopBoundAccessTokensRequired: integer('dpop_bound_access_tokens_required', { mode: 'boolean' }).default(false),
+  disabled: integer('disabled', { mode: 'boolean' }).default(false),
+  createdAt: integer('created_at', { mode: 'timestamp' }),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }),
+  policyVersion: integer('policy_version').default(1),
   metadata: text('metadata'),
-  clientId: text('client_id').notNull().unique(),
-  clientSecret: text('client_secret'),
-  redirectUrls: text('redirect_urls'),
-  type: text('type'),
-  disabled: integer('disabled', { mode: 'boolean' }).notNull().default(false),
-  userId: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
 })
 
-export const oauthAccessToken = sqliteTable('oauth_access_token', {
+export const oauthClientResource = sqliteTable(
+  'oauth_client_resource',
+  {
+    id: text('id').primaryKey(),
+    clientId: text('client_id')
+      .notNull()
+      .references(() => oauthClient.clientId, { onDelete: 'cascade' }),
+    resourceId: text('resource_id')
+      .notNull()
+      .references(() => oauthResource.identifier, { onDelete: 'cascade' }),
+    metadata: text('metadata'),
+    createdAt: integer('created_at', { mode: 'timestamp' }),
+  },
+  (t) => [
+    index('oauth_client_resource_client_id_idx').on(t.clientId),
+    index('oauth_client_resource_resource_id_idx').on(t.resourceId),
+    uniqueIndex('oauth_client_resource_client_resource_idx').on(t.clientId, t.resourceId),
+  ],
+)
+
+export const oauthRefreshToken = sqliteTable(
+  'oauth_refresh_token',
+  {
+    id: text('id').primaryKey(),
+    token: text('token').notNull().unique(),
+    clientId: text('client_id')
+      .notNull()
+      .references(() => oauthClient.clientId, { onDelete: 'cascade' }),
+    sessionId: text('session_id').references(() => session.id, { onDelete: 'set null' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    referenceId: text('reference_id'),
+    authorizationCodeId: text('authorization_code_id'),
+    resources: text('resources'),
+    requestedUserInfoClaims: text('requested_user_info_claims'),
+    expiresAt: integer('expires_at', { mode: 'timestamp' }),
+    createdAt: integer('created_at', { mode: 'timestamp' }),
+    revoked: integer('revoked', { mode: 'timestamp' }),
+    rotatedAt: integer('rotated_at', { mode: 'timestamp' }),
+    rotationReplayResponse: text('rotation_replay_response'),
+    rotationReplayExpiresAt: integer('rotation_replay_expires_at', { mode: 'timestamp' }),
+    authTime: integer('auth_time', { mode: 'timestamp' }),
+    confirmation: text('confirmation'),
+    scopes: text('scopes').notNull(),
+  },
+  (t) => [
+    index('oauth_refresh_token_client_id_idx').on(t.clientId),
+    index('oauth_refresh_token_session_id_idx').on(t.sessionId),
+    index('oauth_refresh_token_user_id_idx').on(t.userId),
+    index('oauth_refresh_token_authorization_code_id_idx').on(t.authorizationCodeId),
+  ],
+)
+
+// Opaque access tokens only. The MCP endpoint's tokens are JWTs and aren't stored.
+export const oauthAccessToken = sqliteTable(
+  'oauth_access_token',
+  {
+    id: text('id').primaryKey(),
+    token: text('token').unique(),
+    clientId: text('client_id')
+      .notNull()
+      .references(() => oauthClient.clientId, { onDelete: 'cascade' }),
+    sessionId: text('session_id').references(() => session.id, { onDelete: 'set null' }),
+    userId: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
+    referenceId: text('reference_id'),
+    authorizationCodeId: text('authorization_code_id'),
+    resources: text('resources'),
+    requestedUserInfoClaims: text('requested_user_info_claims'),
+    refreshId: text('refresh_id').references(() => oauthRefreshToken.id, { onDelete: 'cascade' }),
+    expiresAt: integer('expires_at', { mode: 'timestamp' }),
+    createdAt: integer('created_at', { mode: 'timestamp' }),
+    revoked: integer('revoked', { mode: 'timestamp' }),
+    confirmation: text('confirmation'),
+    scopes: text('scopes').notNull(),
+  },
+  (t) => [
+    index('oauth_access_token_client_id_idx').on(t.clientId),
+    index('oauth_access_token_session_id_idx').on(t.sessionId),
+    index('oauth_access_token_user_id_idx').on(t.userId),
+    index('oauth_access_token_authorization_code_id_idx').on(t.authorizationCodeId),
+    index('oauth_access_token_refresh_id_idx').on(t.refreshId),
+  ],
+)
+
+export const oauthConsent = sqliteTable(
+  'oauth_consent',
+  {
+    id: text('id').primaryKey(),
+    clientId: text('client_id')
+      .notNull()
+      .references(() => oauthClient.clientId, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
+    referenceId: text('reference_id'),
+    resources: text('resources'),
+    requestedUserInfoClaims: text('requested_user_info_claims'),
+    scopes: text('scopes').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp' }),
+    updatedAt: integer('updated_at', { mode: 'timestamp' }),
+  },
+  (t) => [
+    index('oauth_consent_client_id_idx').on(t.clientId),
+    index('oauth_consent_user_id_idx').on(t.userId),
+  ],
+)
+
+// Single-use client assertions (private_key_jwt), kept until they expire.
+export const oauthClientAssertion = sqliteTable('oauth_client_assertion', {
   id: text('id').primaryKey(),
-  accessToken: text('access_token').notNull().unique(),
-  refreshToken: text('refresh_token').unique(),
-  accessTokenExpiresAt: integer('access_token_expires_at', { mode: 'timestamp' }),
-  refreshTokenExpiresAt: integer('refresh_token_expires_at', { mode: 'timestamp' }),
-  clientId: text('client_id').notNull(),
-  userId: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
-  scopes: text('scopes'),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+  expiresAt: integer('expires_at', { mode: 'timestamp' }).notNull(),
 })
 
-export const oauthConsent = sqliteTable('oauth_consent', {
+// The key pair the `jwt` plugin signs OAuth access tokens with. The private
+// key is encrypted with BETTER_AUTH_SECRET.
+export const jwks = sqliteTable('jwks', {
   id: text('id').primaryKey(),
-  clientId: text('client_id').notNull(),
-  userId: text('user_id')
-    .notNull()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  scopes: text('scopes'),
+  publicKey: text('public_key').notNull(),
+  privateKey: text('private_key').notNull(),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
-  consentGiven: integer('consent_given', { mode: 'boolean' }),
+  expiresAt: integer('expires_at', { mode: 'timestamp' }),
+  alg: text('alg'),
+  crv: text('crv'),
 })
 
 export type ProjectRow = typeof projects.$inferSelect

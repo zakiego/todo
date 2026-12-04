@@ -24,9 +24,11 @@ const fake = (): string | null => (env as unknown as { GOOGLE_CALENDAR_FAKE?: st
  * Google is up). Google or the network being down throws instead, so a blip
  * never reads as "reconnect".
  */
-async function accessToken(userId: string, accountId: string): Promise<string | null> {
+// `accountId` is the account row's own id (Better Auth 1.7 picks the row by
+// it), not Google's account id.
+async function accessToken(userId: string, accountRowId: string): Promise<string | null> {
   try {
-    const res = await getAuth().api.getAccessToken({ body: { providerId: svc.GOOGLE_PROVIDER, accountId, userId } })
+    const res = await getAuth().api.getAccessToken({ body: { accountId: accountRowId, userId } })
     return res.accessToken ?? null
   } catch (e) {
     if (!isAPIError(e)) throw e
@@ -46,7 +48,7 @@ export const fetchGoogleCalendarStatus = createServerFn({ method: 'GET' }).handl
   // scope here; only a failed token refresh tells. Google out of reach leaves
   // it as connected rather than guessing.
   if (linked && status.configured && !status.needsReconnect) {
-    const token = await accessToken(userId, linked.accountId).catch(() => 'unknown')
+    const token = await accessToken(userId, linked.id).catch(() => 'unknown')
     if (token === null) return { ...status, needsReconnect: true }
   }
   return status
@@ -64,7 +66,7 @@ export const fetchGoogleEvents = createServerFn({ method: 'GET' })
     const linked = await svc.findGoogleAccount(getDb(), userId)
     if (!linked) return { status: 'disconnected' }
     if (!hasCalendarScope(linked.scope)) return { status: 'reconnect' }
-    const token = await accessToken(userId, linked.accountId)
+    const token = await accessToken(userId, linked.id)
     if (!token) return { status: 'reconnect' }
     try {
       return { status: 'ok', events: await svc.listEvents(fetch, token, data) }
@@ -79,6 +81,6 @@ export const disconnectGoogleCalendar = createServerFn({ method: 'POST' }).handl
   const linked = await svc.findGoogleAccount(getDb(), userId)
   // Best effort: a token that won't refresh, or Google out of reach, still
   // leaves the link to delete.
-  const token = linked ? await accessToken(userId, linked.accountId).catch(() => null) : null
+  const token = linked ? await accessToken(userId, linked.id).catch(() => null) : null
   return svc.disconnectGoogle(getDb(), fetch, userId, token)
 })
