@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth'
 import { memoryAdapter } from 'better-auth/adapters/memory'
-import { mcp } from 'better-auth/plugins'
 import { describe, expect, it } from 'vitest'
+import { OAUTH_DISABLED_PATHS, mcpOAuthPlugins } from './mcp-oauth'
 import { STATIC_TRUSTED_ORIGINS, trustedOrigins } from './trusted-origins'
 
 const APP = 'https://todo.example.com'
@@ -40,12 +40,18 @@ function makeAuth() {
       session: [],
       account: [],
       verification: [],
-      oauthApplication: [],
+      oauthClient: [],
+      oauthResource: [],
+      oauthClientResource: [],
+      oauthRefreshToken: [],
       oauthAccessToken: [],
       oauthConsent: [],
+      oauthClientAssertion: [],
+      jwks: [],
     }),
+    disabledPaths: OAUTH_DISABLED_PATHS,
     emailAndPassword: { enabled: true },
-    plugins: [mcp({ loginPage: '/login' })],
+    plugins: [...mcpOAuthPlugins(APP)],
     logger: { disabled: true },
     // Better Auth skips its origin check when NODE_ENV is "test"; turn it back on.
     advanced: { disableOriginCheck: false },
@@ -95,7 +101,7 @@ describe('Better Auth origin check with this list', () => {
 
   it("doesn't origin-check the connector's client registration", async () => {
     const res = await post(
-      '/mcp/register',
+      '/oauth2/register',
       { origin: 'https://claude.ai' },
       {
         client_name: 'Claude',

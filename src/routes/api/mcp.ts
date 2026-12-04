@@ -2,13 +2,15 @@
 // clients (initialize handshake) and spec 2026-07-28 clients (per-request
 // `_meta`, mirrored headers) side by side; see src/server/mcp/protocol.ts. Two auth paths,
 // both scoped to a single user:
-//   1. OAuth 2.0 access token, the claude.ai connector (Better Auth `mcp` plugin).
+//   1. OAuth 2.1 access token, the claude.ai connector (`@better-auth/mcp`): a
+//      JWT bound to this endpoint, whose `sub` is the user.
 //   2. Personal bearer token (todo_live_…), mcporter, Claude Code (scripts/mcp-token.mjs).
 import { createFileRoute } from '@tanstack/react-router'
+import { requireMcpAuth } from '@better-auth/mcp'
 import { env } from 'cloudflare:workers'
-import type { DB } from '@/db'
 import { getDb } from '@/db'
 import { getAuth } from '@/lib/auth'
+import { mcpChallenge, mcpResource, oauthIssuer } from '@/lib/mcp-oauth'
 import { authenticate, extractToken, isPersonalToken } from '@/server/mcp/auth'
 import { HEADER_MISMATCH, headerMismatch, isModernMessage, modernHttpStatus } from '@/server/mcp/protocol'
 import { dispatch } from '@/server/mcp/server'
@@ -16,8 +18,8 @@ import { dispatch } from '@/server/mcp/server'
 const CORS: Record<string, string> = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, OPTIONS',
-  'access-control-allow-headers': 'authorization, content-type, x-api-key, mcp-session-id, mcp-protocol-version, mcp-method, mcp-name',
-  'access-control-expose-headers': 'mcp-session-id',
+  'access-control-allow-headers': 'authorization, content-type, x-api-key, mcp-session-id, mcp-protocol-version, mcp-method, mcp-name, dpop',
+  'access-control-expose-headers': 'mcp-session-id, www-authenticate',
   'access-control-max-age': '86400',
 }
 
@@ -28,33 +30,44 @@ function json(body: unknown, status = 200, extra: Record<string, string> = {}): 
   })
 }
 
-// Resolve the calling user from either an OAuth access token or a personal
-// bearer token. The token's prefix says which one it is, so each call costs a
-// single lookup. Returns null if it doesn't authenticate.
-async function resolveUserId(request: Request, db: DB): Promise<string | null> {
-  if (isPersonalToken(extractToken(request))) {
-    const personal = await authenticate(request, db)
-    return personal ? personal.userId : null
-  }
-  try {
-    const oauth = await getAuth().api.getMcpSession({ headers: request.headers })
-    return oauth?.userId ?? null
-  } catch {
-    return null
-  }
+function withCors(res: Response): Response {
+  const headers = new Headers(res.headers)
+  for (const [name, value] of Object.entries(CORS)) headers.set(name, value)
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers })
 }
 
+function unauthorized(request: Request): Response {
+  return json(
+    { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Unauthorized: missing or invalid credentials' } },
+    401,
+    { 'www-authenticate': mcpChallenge(new URL(request.url).origin) },
+  )
+}
+
+// The token's prefix says which kind it is, so each call costs one check. A
+// personal token is looked up in mcp_tokens. Any other token goes to
+// `requireMcpAuth`, which checks the JWT's signature (keys read in-process),
+// issuer, audience and expiry, and answers a bad one with its own 401 and the
+// same kind of WWW-Authenticate challenge.
 async function handlePost(request: Request): Promise<Response> {
+  const token = extractToken(request)
+  // `extractToken` only reads Bearer, so a DPoP-bound token still goes on.
+  if (!token && !request.headers.has('authorization')) return unauthorized(request)
+  if (isPersonalToken(token)) {
+    const personal = await authenticate(request, getDb())
+    return personal ? serve(request, personal.userId) : unauthorized(request)
+  }
+  const verified = requireMcpAuth(
+    getAuth(),
+    (req, claims) => (claims.sub ? serve(req, claims.sub) : unauthorized(req)),
+    { resource: mcpResource(env.BETTER_AUTH_URL), issuer: oauthIssuer(env.BETTER_AUTH_URL) },
+  )
+  return withCors(await verified(request))
+}
+
+async function serve(request: Request, userId: string): Promise<Response> {
   const db = getDb()
   const origin = new URL(request.url).origin
-  const userId = await resolveUserId(request, db)
-  if (!userId) {
-    return json(
-      { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Unauthorized: missing or invalid credentials' } },
-      401,
-      { 'www-authenticate': `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource"` },
-    )
-  }
 
   let body: unknown
   try {

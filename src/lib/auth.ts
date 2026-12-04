@@ -1,25 +1,18 @@
 // Better Auth (email + password) on Cloudflare D1 via Drizzle, plus an MCP OAuth
-// 2.0 provider so agent clients (the claude.ai connector) can sign in. Lazily
-// constructed so the D1 binding is resolved within a request.
+// 2.1 provider so agent clients (the claude.ai connector) can sign in
+// (src/lib/mcp-oauth.ts). Lazily constructed so the D1 binding is resolved
+// within a request.
 import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { mcp } from 'better-auth/plugins'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { env } from 'cloudflare:workers'
 import { getDb } from '@/db'
 import { signupEnabled, type SignupEnv } from '@/server/signup'
 import { trustedOrigins } from '@/lib/trusted-origins'
 import { GOOGLE_CALENDAR_SCOPE, googleOAuthConfig, type GoogleEnv } from '@/lib/google-calendar'
-import {
-  account,
-  oauthAccessToken,
-  oauthApplication,
-  oauthConsent,
-  session,
-  user,
-  verification,
-} from '@/db/schema'
+import { OAUTH_DISABLED_PATHS, mcpOAuthPlugins, oauthTables } from '@/lib/mcp-oauth'
+import { account, session, user, verification } from '@/db/schema'
 
 function buildAuth() {
   const google = googleOAuthConfig(env as unknown as GoogleEnv)
@@ -31,8 +24,9 @@ function buildAuth() {
     trustedOrigins,
     database: drizzleAdapter(getDb(), {
       provider: 'sqlite',
-      schema: { user, session, account, verification, oauthApplication, oauthAccessToken, oauthConsent },
+      schema: { user, session, account, verification, ...oauthTables },
     }),
+    disabledPaths: OAUTH_DISABLED_PATHS,
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,
@@ -84,11 +78,12 @@ function buildAuth() {
       expiresIn: 60 * 60 * 24 * 90,
       cookieCache: { enabled: true, maxAge: 5 * 60 },
     },
-    // The `mcp` plugin turns this app into an OAuth 2.0 provider for MCP clients.
-    // Unauthenticated authorize requests go to /login, which resumes the flow
-    // after sign-in; consent is auto-granted. `tanstackStartCookies` must be last
-    // so it forwards `Set-Cookie` headers set by other plugins' hooks.
-    plugins: [mcp({ loginPage: '/login' }), tanstackStartCookies()],
+    // The `mcp` plugin turns this app into an OAuth 2.1 provider for MCP clients.
+    // A signed-out authorize request goes to /login, which resumes the flow
+    // after sign-in, and a client's first one asks on /consent.
+    // `tanstackStartCookies` must be last so it forwards `Set-Cookie` headers
+    // set by other plugins' hooks.
+    plugins: [...mcpOAuthPlugins(env.BETTER_AUTH_URL), tanstackStartCookies()],
   })
 }
 

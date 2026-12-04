@@ -12,8 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as WelcomeRouteImport } from './routes/welcome'
-import { Route as DotwellKnownOauthAuthorizationServerRouteImport } from './routes/[.]well-known/oauth-authorization-server'
-import { Route as DotwellKnownOauthProtectedResourceRouteImport } from './routes/[.]well-known/oauth-protected-resource'
+import { Route as DotwellKnownSplatRouteImport } from './routes/[.]well-known/$'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAllRouteImport } from './routes/_app/all'
 import { Route as AppArchivedRouteImport } from './routes/_app/archived'
@@ -56,18 +55,11 @@ const WelcomeRoute = WelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DotwellKnownOauthAuthorizationServerRoute =
-  DotwellKnownOauthAuthorizationServerRouteImport.update({
-    id: '/.well-known/oauth-authorization-server',
-    path: '/.well-known/oauth-authorization-server',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const DotwellKnownOauthProtectedResourceRoute =
-  DotwellKnownOauthProtectedResourceRouteImport.update({
-    id: '/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const DotwellKnownSplatRoute = DotwellKnownSplatRouteImport.update({
+  id: '/.well-known/$',
+  path: '/.well-known/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -208,8 +200,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/welcome': typeof WelcomeRoute
-  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
-  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
+  '/.well-known/$': typeof DotwellKnownSplatRoute
   '/all': typeof AppAllRoute
   '/archived': typeof AppArchivedRoute
   '/browse': typeof AppBrowseRoute
@@ -240,8 +231,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/welcome': typeof WelcomeRoute
-  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
-  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
+  '/.well-known/$': typeof DotwellKnownSplatRoute
   '/all': typeof AppAllRoute
   '/archived': typeof AppArchivedRoute
   '/browse': typeof AppBrowseRoute
@@ -275,8 +265,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/welcome': typeof WelcomeRoute
-  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
-  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
+  '/.well-known/$': typeof DotwellKnownSplatRoute
   '/_app/all': typeof AppAllRoute
   '/_app/archived': typeof AppArchivedRoute
   '/_app/browse': typeof AppBrowseRoute
@@ -311,8 +300,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/welcome'
-    | '/.well-known/oauth-authorization-server'
-    | '/.well-known/oauth-protected-resource'
+    | '/.well-known/$'
     | '/all'
     | '/archived'
     | '/browse'
@@ -343,8 +331,7 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/welcome'
-    | '/.well-known/oauth-authorization-server'
-    | '/.well-known/oauth-protected-resource'
+    | '/.well-known/$'
     | '/all'
     | '/archived'
     | '/browse'
@@ -377,8 +364,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/welcome'
-    | '/.well-known/oauth-authorization-server'
-    | '/.well-known/oauth-protected-resource'
+    | '/.well-known/$'
     | '/_app/all'
     | '/_app/archived'
     | '/_app/browse'
@@ -412,8 +398,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
   WelcomeRoute: typeof WelcomeRoute
-  DotwellKnownOauthAuthorizationServerRoute: typeof DotwellKnownOauthAuthorizationServerRoute
-  DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
+  DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiDevLoginRoute: typeof ApiDevLoginRoute
   ApiMcpRoute: typeof ApiMcpRoute
@@ -445,18 +430,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.well-known/oauth-authorization-server': {
-      id: '/.well-known/oauth-authorization-server'
-      path: '/.well-known/oauth-authorization-server'
-      fullPath: '/.well-known/oauth-authorization-server'
-      preLoaderRoute: typeof DotwellKnownOauthAuthorizationServerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof DotwellKnownOauthProtectedResourceRouteImport
+    '/.well-known/$': {
+      id: '/.well-known/$'
+      path: '/.well-known/$'
+      fullPath: '/.well-known/$'
+      preLoaderRoute: typeof DotwellKnownSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -705,10 +683,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
   WelcomeRoute: WelcomeRoute,
-  DotwellKnownOauthAuthorizationServerRoute:
-    DotwellKnownOauthAuthorizationServerRoute,
-  DotwellKnownOauthProtectedResourceRoute:
-    DotwellKnownOauthProtectedResourceRoute,
+  DotwellKnownSplatRoute: DotwellKnownSplatRoute,
   ApiChatRoute: ApiChatRoute,
   ApiDevLoginRoute: ApiDevLoginRoute,
   ApiMcpRoute: ApiMcpRoute,
