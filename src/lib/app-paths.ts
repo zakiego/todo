@@ -11,7 +11,7 @@
 export const APP_BASE = '/app'
 
 // Router paths that aren't part of the app, so they keep their own URL.
-const OUTSIDE_APP = ['/welcome', '/login', '/signup', '/api', '/.well-known']
+const OUTSIDE_APP = ['/welcome', '/login', '/signup', '/consent', '/api', '/.well-known']
 
 const isUnder = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`)
 

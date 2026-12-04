@@ -11,6 +11,7 @@ describe('toPublicPath / toRouterPath', () => {
     ['/welcome', '/'],
     ['/login', '/login'],
     ['/signup', '/signup'],
+    ['/consent', '/consent'],
     ['/api/mcp', '/api/mcp'],
     ['/api/auth/callback/google', '/api/auth/callback/google'],
     ['/.well-known/oauth-authorization-server', '/.well-known/oauth-authorization-server'],

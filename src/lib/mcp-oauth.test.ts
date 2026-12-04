@@ -10,6 +10,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { describe, expect, it } from 'vitest'
 import { account, session, user, verification } from '@/db/schema'
 import { freshDb } from '@/server/services/test-db'
+import { pickSigned } from './oauth-query'
 import { OAUTH_DISABLED_PATHS, mcpChallenge, mcpOAuthPlugins, mcpResource, oauthIssuer, oauthTables } from './mcp-oauth'
 
 const APP = 'https://todo.example.com'
@@ -160,6 +161,37 @@ describe('MCP OAuth provider', () => {
     const bad = await protect(new Request(`${APP}/api/mcp`, { method: 'POST', headers: { authorization: 'Bearer nope' } }))
     expect(bad.status).toBe(401)
     expect(bad.headers.get('www-authenticate')).toContain(`resource_metadata="${APP}/.well-known/oauth-protected-resource/api/mcp"`)
+  })
+
+  it('sends a signed-out authorize to /login, and the sign-in there carries it on', async () => {
+    const auth = makeAuth()
+    const { body: client } = await register(auth)
+    await signUp(auth)
+    const { challenge } = await pkce()
+    const authorize = new URLSearchParams({
+      response_type: 'code',
+      client_id: client.client_id,
+      redirect_uri: CALLBACK,
+      code_challenge: challenge,
+      code_challenge_method: 'S256',
+      resource: mcpResource(APP),
+    })
+    const first = await call(auth, `/api/auth/oauth2/authorize?${authorize}`)
+    const loginUrl = new URL(first.headers.get('location')!, APP)
+    expect(loginUrl.pathname).toBe('/login')
+
+    // What /login sends (src/lib/oauth-query.ts picks the signed part).
+    const oauthQuery = pickSigned(loginUrl.search)
+    expect(oauthQuery).toBeTruthy()
+    const signIn = await call(auth, '/api/auth/sign-in/email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: APP, 'sec-fetch-mode': 'cors' },
+      body: JSON.stringify({ email: 'ada@example.com', password: 'password123', oauth_query: oauthQuery }),
+    })
+    expect(signIn.status).toBe(200)
+    const next = (await signIn.json()) as { redirect?: boolean; url?: string }
+    expect(next.redirect).toBe(true)
+    expect(new URL(next.url!, APP).pathname).toBe('/consent')
   })
 
   it('points a 401 at the protected-resource metadata of /api/mcp', () => {

@@ -4,6 +4,7 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { Spinner } from '@/components/ui/spinner'
 import { sessionQuery } from '@/hooks/queries'
 import { signIn, signUp } from '@/lib/auth-client'
+import { signedOAuthQuery } from '@/lib/oauth-query'
 import { cn } from '@/lib/utils'
 import { getSignupEnabled } from '@/server/auth-fns'
 
@@ -34,12 +35,23 @@ function AuthScreen() {
     setError(null)
     setLoading(true)
     try {
+      // An MCP client's authorize request sent you here: the sign-in carries
+      // it on (src/lib/oauth-query.ts).
+      const oauthQuery = signedOAuthQuery('/login')
+      const oauth = oauthQuery ? { oauth_query: oauthQuery } : {}
       const res =
         mode === 'signin'
-          ? await signIn.email({ email, password })
-          : await signUp.email({ email, password, name: name || email.split('@')[0] })
+          ? await signIn.email({ email, password, ...oauth })
+          : await signUp.email({ email, password, name: name || email.split('@')[0], ...oauth })
       if (res.error) {
         setError(res.error.message ?? 'Something went wrong. Please try again.')
+        return
+      }
+      // With an authorize request, Better Auth answers with the flow's next
+      // step (/consent, or the client's callback) instead of the app.
+      const next = oauthRedirect(res.data)
+      if (next) {
+        window.location.href = next
         return
       }
       // The cache still holds the signed-out null (SSR'd with this page), which
@@ -177,6 +189,12 @@ function AuthScreen() {
       </main>
     </div>
   )
+}
+
+function oauthRedirect(data: unknown): string | null {
+  if (!data || typeof data !== 'object') return null
+  const { redirect, url } = data as { redirect?: unknown; url?: unknown }
+  return redirect === true && typeof url === 'string' ? url : null
 }
 
 // 16px on touch screens, so iOS doesn't zoom in on focus.

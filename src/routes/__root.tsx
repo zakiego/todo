@@ -15,6 +15,8 @@ import { SIMPLE_CLASS } from '@/lib/interface'
 import { migrateLegacyNames } from '@/lib/legacy-names'
 import { SIDEBAR_COLLAPSED_CLASS } from '@/lib/sidebar'
 import { THEME_COLOR, THEME_COLOR_ID, followSystemTheme } from '@/lib/theme'
+// Copies an OAuth sign-in's query before the router rewrites the address bar.
+import '@/lib/oauth-query'
 import appCss from '@/styles/app.css?url'
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
 import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url'
