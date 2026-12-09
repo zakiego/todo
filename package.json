@@ -78,7 +78,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "better-sqlite3": "^12.11.1",
+    "better-sqlite3": "^13.2.0",
     "drizzle-kit": "^0.31.11",
     "jsdom": "^31.0.1",
     "react-grab": "^0.2.0",
