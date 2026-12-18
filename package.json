@@ -43,7 +43,7 @@
     "@shadcn/react": "^0.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/db": "^0.15.2",
-    "@tanstack/query-db-collection": "~1.4.8",
+    "@tanstack/query-db-collection": "~1.5.4",
     "@tanstack/react-db": "^0.5.12",
     "@tanstack/react-query": "^5.108.6",
     "@tanstack/react-router": "^1.171.0",
