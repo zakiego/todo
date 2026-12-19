@@ -112,5 +112,5 @@ export const MINDMAP_DEPTH_MAX = 16
 export const FOCUS_NOTES_MAX = 10_000 + SCRATCHPAD_MAX
 
 // The production origin: canonical links, Open Graph URLs and the sitemap on
-// the public landing page. Kept in step with BETTER_AUTH_URL in wrangler.jsonc.
+// the public landing page. Kept in step with BETTER_AUTH_URL in cloudflare.config.ts.
 export const SITE_URL = 'https://todo.zakiego.com'

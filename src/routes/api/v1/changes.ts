@@ -13,7 +13,7 @@ export const Route = createFileRoute('/api/v1/changes')({
         const db = getDb()
         return handleChanges(request, {
           db,
-          // BETTER_AUTH_URL is the app's public origin (wrangler.jsonc vars).
+          // BETTER_AUTH_URL is the app's public origin (a var in cloudflare.config.ts).
           baseUrl: env.BETTER_AUTH_URL || DEFAULT_BASE_URL,
           onAuthenticated: (token) => waitUntil(stampTokenUse(db, token.tokenId)),
         })

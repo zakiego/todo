@@ -21,8 +21,8 @@ const typesHash = createHash('sha256')
 const PRECACHED = /^assets\/(?:.+\.(?:js|css)|.+-latin-wght-normal-[^/]+\.woff2)$/
 
 // Builds the service worker from src/sw.js, fills in the build id and the
-// precache list and emits it as dist/client/sw.js (the directory the Cloudflare
-// plugin serves as Workers Assets). It's generated rather than copied from
+// precache list and emits it as sw.js in the client build, which the Cloudflare
+// plugin serves as Workers Assets. It's generated rather than copied from
 // public/ because both values are derived from this build's asset list, which
 // only exists here.
 //
@@ -50,7 +50,10 @@ const config = defineConfig({
   resolve: { tsconfigPaths: true, dedupe: ['react', 'react-dom'] },
   plugins: [
     tailwindcss(),
-    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    // Keep the local D1 under .wrangler/, where Wrangler's d1 commands
+    // (db:migrate:local, db:seed:local, the dev scripts) read and write it.
+    // The plugin's own default is .cloudflare/state/.
+    cloudflare({ viteEnvironment: { name: 'ssr' }, persistState: { path: '.wrangler/state' } }),
     tanstackStart(),
     viteReact(),
     todoServiceWorker(),
