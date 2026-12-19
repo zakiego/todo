@@ -8,6 +8,12 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # 1.5 and later peer on TanStack DB 1.0 (still a release candidate) and
+      # break the build on db 0.15. Moving to 1.5 means moving to DB 1.0, which
+      # is its own PR. Drop this when that lands.
+      - dependency-name: "@tanstack/query-db-collection"
+        versions: [">= 1.5.0"]
     groups:
       # Prerelease bumps aren't minor or patch, so without this group each
       # @ui-sdk package got its own PR.
