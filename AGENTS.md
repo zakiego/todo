@@ -34,7 +34,7 @@ row scoped by `user_id`; tasks group into projects or the Inbox. The human-facin
   makes the server fetch a URL the call names (confirmed the same way under the default permission, since the
   model picks the URL), and give it a chip label in `labels.ts`. `labels.test.ts` fails while a tool has no label or a delete isn't in `CONFIRM_TOOLS`.
 - `pnpm dev` doesn't catch a crash in the Worker's global scope. For anything touching SSR or the Worker
-  entry, check with `pnpm preview` (`vite build` + `vite preview`).
+  entry, check with `pnpm preview` (`vite build --mode preview` + `vite preview`).
 - D1 rejects a statement with more than 100 bound parameters. Match a growing id list with `inIds()` and
   split long inserts with `chunks()` (see Database).
 - Text fields need a 16px font on touch screens (`text-base pointer-fine:text-sm`; the shadcn `Input` and
@@ -383,7 +383,7 @@ Repo workflows live in `.agents/skills/` (`.claude/skills` links there). Use the
   on the right (⌘J, or Assistant in the sidebar) and sets `--chat-w`, which the page makes room for from
   `lg`; its left edge drags wider or narrower (double-click resets), kept per device in `lib/chat-width.ts`; a phone gets a sheet from the top bar. `ChatPanel` and the Markdown renderer load lazily. It
   needs the `GATEWAY_KEY` secret (a key for the gateway's `todo` project; `GATEWAY_URL` is a var in
-  `wrangler.jsonc`); without it the panel says it isn't set up. In development, `CHAT_FAKE_MODEL=1` in
+  `cloudflare.config.ts`); without it the panel says it isn't set up. In development, `CHAT_FAKE_MODEL=1` in
   `.dev.vars` swaps in a scripted stand-in (`src/server/assistant/fake-model.ts`, dropped from production
   builds).
   **Other MCP servers** (Settings → MCP servers, `src/components/McpServers.tsx`) give the assistant more
@@ -419,11 +419,11 @@ per-statement and chokes on the dump's deferred-FK ordering), then mints a no-pa
 Storage, so launching from the Home Screen icon paints with no network, and it turns a Web Push message
 into a notification. It isn't copied from `public/`, it's generated: the `todo-sw` plugin in
 `vite.config.ts` fills in a build id (a hash of the build's asset list) plus the precache list (every
-JS/CSS chunk and the latin subset of each font) and emits `dist/client/sw.js`. One cache per build,
+JS/CSS chunk and the latin subset of each font) and emits `sw.js` into the client build. One cache per build,
 named `todo-<id>`, and activate deletes the rest. It only registers in a production build, so test it
 with `pnpm preview`, not `pnpm dev`.
 
-Delivery is the per-minute Cron Trigger in `wrangler.jsonc` (the hourly one still materializes recurring
+Delivery is the per-minute Cron Trigger in `cloudflare.config.ts` (the hourly one still materializes recurring
 tasks; `src/worker.ts` dispatches on `event.cron`). `src/server/services/reminders.ts` resolves each
 task's reminders in the account timezone, sends what came due in the last ten minutes, and records every
 send so nothing goes twice. The same minute takes the countdowns whose end has passed
@@ -504,10 +504,25 @@ collection and pulls the Timer and both pads after each change.
 
 ## Build and deploy
 
-`pnpm build` (Vite to `dist/`, including the Worker). Merging to `main` deploys through Cloudflare Workers
-Builds, and `pnpm run deploy` (`vite build` + `wrangler deploy`) deploys by hand. First deploy: create the D1
-database (`wrangler d1 create oslo`), put its id in `wrangler.jsonc`, run `wrangler d1 migrations apply oslo
---remote`, deploy, set `BETTER_AUTH_URL` (var) and `BETTER_AUTH_SECRET` (secret), then deploy again. See
-README, Deployment. The assistant needs `wrangler secret put GATEWAY_KEY` as well.
-Sign-up is shut until the `SIGNUP_ENABLED` var in `wrangler.jsonc` is `"true"` (`src/server/signup.ts`): Better
+`pnpm build` (Vite to `.cloudflare/output/`, the Worker and its assets in the Build Output format). The
+Worker's settings live in `cloudflare.config.ts`, since the Cloudflare Vite plugin 2 no longer reads
+`wrangler.jsonc`. `wrangler.jsonc` stays for Wrangler's D1 commands (`db:*`, the dev scripts) and `wrangler
+types` (`pnpm cf-typegen`), so a change to a var, a binding or the D1 database goes in both files. Never run
+`wrangler deploy`.
+
+Merging to `main` deploys through Cloudflare Workers Builds: the build command ends with `pnpm build`, and
+the deploy command is `CI=true npx wrangler d1 migrations apply oslo --remote && npx cf deploy --prebuilt
+--mode production`, so the remote migrations land before the new code. `pnpm run deploy` (`pnpm build` +
+`cf deploy --prebuilt --mode production`) deploys by hand. `--mode production` refuses a build that `pnpm
+preview` left behind.
+
+In `pnpm dev` and `pnpm preview`, every key in `.dev.vars` reaches the Worker as a secret and wins over the
+vars in `cloudflare.config.ts` (see the comment there). A production build ignores `.dev.vars`. The local D1
+stays under `.wrangler/state` (`persistState` in `vite.config.ts`), where Wrangler's `--local` commands find it.
+
+First deploy: create the D1 database (`wrangler d1 create oslo`), put its id in `cloudflare.config.ts` and
+`wrangler.jsonc`, run `wrangler d1 migrations apply oslo --remote`, set `BETTER_AUTH_URL` (var) and
+`BETTER_AUTH_SECRET` (`wrangler secret put`, the deploy fails without it), then deploy. See README,
+Deployment. The assistant needs `wrangler secret put GATEWAY_KEY` as well.
+Sign-up is shut until the `SIGNUP_ENABLED` var in `cloudflare.config.ts` is `"true"` (`src/server/signup.ts`): Better
 Auth refuses new accounts and the login screen only signs in. `SIGNUP_ENABLED=true` in `.dev.vars` opens it locally.
