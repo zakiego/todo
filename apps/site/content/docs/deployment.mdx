@@ -4,36 +4,39 @@ description: Put Todo on your own Cloudflare account with Workers and D1.
 ---
 
 ```bash
-# 1. Create the D1 database and put its id in wrangler.jsonc (d1_databases[0].database_id)
+# 1. Create the D1 database and put its id in cloudflare.config.ts (the DB binding)
+#    and in wrangler.jsonc (d1_databases[0].database_id)
 wrangler d1 create oslo
 
 # 2. Apply the migrations
 wrangler d1 migrations apply oslo --remote
 
-# 3. Set BETTER_AUTH_URL and your domain in wrangler.jsonc, then the secret, then deploy
+# 3. Set your domain and vars (see below), then the secret, then deploy
 wrangler secret put BETTER_AUTH_SECRET
 pnpm run deploy
 ```
 
-`pnpm run deploy` runs `vite build` and `wrangler deploy`. The Worker serves the app at `/app`, and its two Cron Triggers start on their own: one every minute sends reminders and ends countdowns, one every hour makes the next recurring tasks.
+`pnpm run deploy` runs `vite build` and `cf deploy --prebuilt`. The Worker serves the app at `/app`, and its two Cron Triggers start on their own: one every minute sends reminders and ends countdowns, one every hour makes the next recurring tasks.
 
 ## Your domain
 
-`wrangler.jsonc` ships with the maintainer's domain. Before the first deploy, change three things:
+`cloudflare.config.ts` holds the Worker's settings and ships with the maintainer's domain. Before the first deploy, change three things:
 
-- `routes`: your own custom domain, or remove it and use the `workers.dev` URL.
-- `vars.BETTER_AUTH_URL`: the origin people open, e.g. `https://todo.example.com`. Better Auth uses it as its base URL.
-- `vars.SIGNUP_ENABLED`: `"true"` until your own account exists, then back to `"false"` if nobody else should sign up.
+- `domains`: your own custom domain, or remove it and use the `workers.dev` URL.
+- `BETTER_AUTH_URL`: the origin people open, e.g. `https://todo.example.com`. Better Auth uses it as its base URL.
+- `SIGNUP_ENABLED`: `"true"` until your own account exists, then back to `"false"` if nobody else should sign up.
+
+`wrangler.jsonc` stays for Wrangler's D1 commands and `pnpm cf-typegen`. Give its `vars` and `d1_databases` the same values.
 
 ## Deploy on every push
 
 Connect the Worker to your repository with Cloudflare Workers Builds, and set its deploy command to:
 
 ```bash
-wrangler d1 migrations apply oslo --remote && wrangler deploy
+npx wrangler d1 migrations apply oslo --remote && npx cf deploy --prebuilt --mode production
 ```
 
-A failing build then never migrates production.
+A failing build then never migrates production, and the migrations land before the new code. `cf deploy --prebuilt` ships what the build step wrote to `.cloudflare/output/`.
 
 ## Personal tokens
 

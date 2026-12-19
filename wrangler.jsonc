@@ -2,9 +2,16 @@
  * Wrangler config for Todo (TanStack Start on Cloudflare Workers).
  * https://developers.cloudflare.com/workers/wrangler/configuration/
  *
- * Local dev (D1/KV live under the gitignored .wrangler/ dir) needs no Cloudflare
+ * The build and the deploy read cloudflare.config.ts, not this file: the
+ * Cloudflare Vite plugin 2 no longer reads Wrangler config. This file stays for
+ * Wrangler's D1 commands (`wrangler d1 migrations apply oslo`, the db:* scripts)
+ * and for `wrangler types` (pnpm cf-typegen), so keep its name, vars and D1
+ * database in step with cloudflare.config.ts. Never run `wrangler deploy`:
+ * deploy with `pnpm run deploy` (`cf deploy --prebuilt --mode production`).
+ *
+ * Local dev (D1 lives under the gitignored .wrangler/ dir) needs no Cloudflare
  * login. Before the first REMOTE deploy, create the D1 database and paste its id
- * below:  wrangler d1 create oslo   (see README → Deploy).
+ * here and in cloudflare.config.ts:  wrangler d1 create oslo   (see README, Deployment).
  */
 {
   "$schema": "node_modules/wrangler/config-schema.json",

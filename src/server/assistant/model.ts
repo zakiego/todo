@@ -1,6 +1,6 @@
 // Who answers the chat: Claude through the AI gateway at GATEWAY_URL,
 // once GATEWAY_KEY is set (a secret in production, .dev.vars locally) with a
-// key for the gateway's app's project. GATEWAY_URL (a var in wrangler.jsonc)
+// key for the gateway's app's project. GATEWAY_URL (a var in cloudflare.config.ts)
 // says where the gateway is. In development, CHAT_FAKE_MODEL=1 puts a scripted
 // stand-in in its place, so the panel can be worked on without a key.
 // `vite build` turns import.meta.env.DEV into false, so the stand-in never

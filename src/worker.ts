@@ -1,8 +1,8 @@
-// Cloudflare Worker entry (referenced by wrangler.jsonc `main`). Re-exports
+// Cloudflare Worker entry (the `entrypoint` in cloudflare.config.ts). Re-exports
 // TanStack Start's SSR fetch handler and adds the Cron Triggers: an hourly one
 // that materializes recurring tasks, and a per-minute one that delivers due
 // reminders and says when a focus session's time, or a countdown Timer, is up
-// (see wrangler.jsonc `triggers.crons`).
+// (see `triggers` in cloudflare.config.ts).
 import startEntry from '@tanstack/react-start/server-entry'
 import { legacyRedirect } from '@/lib/app-paths'
 import { getDb } from '@/db'

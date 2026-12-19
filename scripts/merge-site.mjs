@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Copies the site's static export (apps/site/out, the docs at /docs) into the
-// app's client build (dist/client), so the one Worker serves both. Static
-// assets answer first, so `/docs/*` never reaches the app, and everything else
-// (the landing page at /, /app, /api, /login) falls through to it. The site
-// must not ship a root index.html, or it would hide the app's landing page.
+// app's client build (the Worker's assets under .cloudflare/output), so the one
+// Worker serves both. Static assets answer first, so `/docs/*` never reaches
+// the app, and everything else (the landing page at /, /app, /api, /login)
+// falls through to it. The site must not ship a root index.html, or it would
+// hide the app's landing page.
 //
 // Runs after `vite build` (see the root `build` script). A file the app's build
 // already has is a collision: it fails the build rather than let one side
@@ -14,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const site = join(root, 'apps/site/out')
-const client = join(root, 'dist/client')
+const client = join(root, '.cloudflare/output/v1/workers/default/assets')
 
 if (!existsSync(site)) throw new Error(`No site build at ${relative(root, site)}. Run: pnpm --filter @todo/site build`)
 if (!existsSync(client)) throw new Error(`No app build at ${relative(root, client)}. Run: vite build`)
@@ -37,4 +38,4 @@ if (clashes.length) {
 }
 
 cpSync(site, client, { recursive: true })
-console.log(`merge-site: copied ${all.length} files from apps/site/out into dist/client`)
+console.log(`merge-site: copied ${all.length} files from apps/site/out into ${relative(root, client)}`)

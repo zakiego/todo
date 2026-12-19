@@ -12,7 +12,7 @@ wrangler secret put VAPID_PRIVATE_JWK
 pnpm run deploy
 ```
 
-Set `vars.VAPID_SUBJECT` in `wrangler.jsonc` to a `mailto:` a push service can reach you at. Locally,
+Set `VAPID_SUBJECT` in `cloudflare.config.ts` (and `wrangler.jsonc`) to a `mailto:` a push service can reach you at. Locally,
 put all three in `.dev.vars` and test with `pnpm preview`, because the service worker (and so push)
 only registers in a production build. On iPhone, notifications only work once Todo is added to the Home
 Screen.

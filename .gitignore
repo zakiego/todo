@@ -30,3 +30,6 @@ worker-configuration.d.ts
 apps/site/out/
 next-env.d.ts
 *.tsbuildinfo
+
+# Cloudflare Vite plugin build output and generated types
+.cloudflare/

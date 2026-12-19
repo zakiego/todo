@@ -51,7 +51,7 @@ Open http://localhost:3000, sign up, and you land in the app at `/app`.
 
 ## Configuration
 
-Settings are Worker vars (in `wrangler.jsonc`) and secrets (`wrangler secret put`). Locally, all of them go in `.dev.vars`. Only the first two are required; each feature below stays off until its keys are set, and Settings says so.
+Settings are Worker vars (in `cloudflare.config.ts`, with the same values in `wrangler.jsonc`) and secrets (`wrangler secret put`). Locally, all of them go in `.dev.vars`. Only the first two are required; each feature below stays off until its keys are set, and Settings says so.
 
 | Name | Kind | What it does |
 | --- | --- | --- |
@@ -71,18 +71,22 @@ Better Auth trusts the `BETTER_AUTH_URL` origin by itself. Any other origin that
 ## Deployment
 
 ```bash
-# 1. Create the D1 database and put its id in wrangler.jsonc (d1_databases[0].database_id)
+# 1. Create the D1 database and put its id in cloudflare.config.ts (the DB binding)
+#    and in wrangler.jsonc (d1_databases[0].database_id)
 wrangler d1 create oslo
 
 # 2. Apply the migrations
 wrangler d1 migrations apply oslo --remote
 
-# 3. Set BETTER_AUTH_URL and your domain in wrangler.jsonc, then the secret, then deploy
+# 3. Set BETTER_AUTH_URL and your domain in cloudflare.config.ts (and BETTER_AUTH_URL in
+#    wrangler.jsonc), then the secret, then deploy
 wrangler secret put BETTER_AUTH_SECRET
 pnpm run deploy
 ```
 
-To deploy on every push to `main`, connect the Worker to your repo with Cloudflare Workers Builds. Set its deploy command to `wrangler d1 migrations apply oslo --remote && wrangler deploy`, so a failing build never migrates production.
+To deploy on every push to `main`, connect the Worker to your repo with Cloudflare Workers Builds. Set its deploy command to `npx wrangler d1 migrations apply oslo --remote && npx cf deploy --prebuilt --mode production`, so a failing build never migrates production and the migrations land before the new code.
+
+The Worker's settings live in `cloudflare.config.ts`, since the Cloudflare Vite plugin 2 no longer reads `wrangler.jsonc`. `wrangler.jsonc` stays for Wrangler's D1 commands and `pnpm cf-typegen`, so keep the two in step.
 
 Personal tokens for MCP and REST clients, and for the desktop app, come from Settings → Personal tokens (`/app/settings/tokens`), or from the CLI:
 
@@ -101,7 +105,7 @@ The database keeps only each token's SHA-256 hash, so copy it when it's printed.
 | `pnpm preview` | Build and preview the production Worker. Use it for anything touching SSR or the Worker entry, since `pnpm dev` doesn't catch a crash in the Worker's global scope. |
 | `pnpm check` | Typecheck (`tsc --noEmit`) |
 | `pnpm test` | Unit and service tests (vitest, with an in-memory SQLite built from the migrations) |
-| `pnpm build` / `pnpm run deploy` | Build, or build and `wrangler deploy` |
+| `pnpm build` / `pnpm run deploy` | Build, or build and `cf deploy --prebuilt` |
 | `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts` |
 | `pnpm db:generate` | Write a migration after changing `src/db/schema.ts` |
 | `pnpm db:migrate:local` / `db:reset:local` | Apply or reset the local D1 |
