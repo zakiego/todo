@@ -13,7 +13,7 @@ pnpm run deploy
 ```
 
 Workers Builds applies the migration and deploys on every merge to `main`, so there the secret is the
-one manual step. `GATEWAY_URL` (a var in `wrangler.jsonc`) says where the gateway is.
+one manual step. `GATEWAY_URL` (a var in `cloudflare.config.ts`) says where the gateway is.
 
 The model, effort and permission are picked under the message box (under the chat's title on a phone) and kept per device (Opus 5.5 at low
 effort with full access, until changed). The permission can also be read only, ask before every

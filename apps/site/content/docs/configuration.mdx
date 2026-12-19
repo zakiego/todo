@@ -11,7 +11,7 @@ BETTER_AUTH_URL=http://localhost:3000
 SIGNUP_ENABLED=true
 ```
 
-In production, settings are Worker vars (in `wrangler.jsonc`) and secrets (`wrangler secret put <NAME>`). Only the first two are required. Each feature below stays off until its keys are set, and Settings in the app says so.
+In production, settings are Worker vars (in `cloudflare.config.ts`, with the same values in `wrangler.jsonc`) and secrets (`wrangler secret put <NAME>`). Only the first two are required. Each feature below stays off until its keys are set, and Settings in the app says so.
 
 | Name | Kind | What it does |
 | --- | --- | --- |
