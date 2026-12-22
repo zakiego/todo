@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { routeTree } from './routeTree.gen'
 import { toPublicPath, toRouterPath } from '@/lib/app-paths'
 import { isNetworkError } from '@/lib/errors'
+import { unfoldSignedParams } from '@/lib/oauth-query'
 import { screenTransitionTypes, supportsTransitionTypes } from '@/lib/view-transition'
 
 export function getRouter() {
@@ -54,7 +55,8 @@ export function getRouter() {
     defaultViewTransition: supportsTransitionTypes() ? { types: screenTransitionTypes } : false,
     // The app is served under /app and the landing page at /, while routes keep
     // their short paths (src/lib/app-paths.ts). Server routes match on the
-    // rewritten path too.
+    // rewritten path too. The output also keeps an OAuth sign-in's signed
+    // query in Better Auth's format (src/lib/oauth-query.ts).
     rewrite: {
       input: ({ url }) => {
         url.pathname = toRouterPath(url.pathname)
@@ -62,7 +64,7 @@ export function getRouter() {
       },
       output: ({ url }) => {
         url.pathname = toPublicPath(url.pathname)
-        return url
+        return unfoldSignedParams(url)
       },
     },
   })

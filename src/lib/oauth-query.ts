@@ -3,11 +3,16 @@
 // back untouched with the sign-in or the consent answer, which is how Better
 // Auth picks the authorize request up again.
 //
-// It's read once, when the app's code first loads and before the router
-// mounts, because the router then rewrites the address bar's query in its own
-// format: it folds the repeated `ba_param` keys (the list of signed names) into
-// one JSON value, after which the signature no longer checks out. __root.tsx
-// imports this module so the copy is taken in time.
+// The router writes search params in its own format: it folds the repeated
+// `ba_param` keys (the list of signed names) into one JSON value, after which
+// the signature no longer checks out. On the server that's worse than a
+// rewritten address bar: a request whose query isn't in the router's format
+// gets a redirect to the folded copy before the page renders. The router's
+// output rewrite (src/router.tsx) unfolds the list again with
+// `unfoldSignedParams`, so the signed query survives both.
+//
+// It's still read once, when the app's code first loads and before the
+// router mounts. __root.tsx imports this module so the copy is taken in time.
 
 const initial = typeof window === 'undefined' ? null : { pathname: window.location.pathname, search: window.location.search }
 
@@ -30,6 +35,30 @@ export function pickSigned(search: string): string | undefined {
     if (key === 'sig' || key === 'ba_param' || names.has(key)) signed.append(key, value)
   }
   return signed.toString()
+}
+
+/**
+ * Turns a folded `ba_param=["a","b"]` back into `ba_param=a&ba_param=b`, in
+ * place and at the same position, so the URL matches what Better Auth signed.
+ * Leaves every other URL alone.
+ */
+export function unfoldSignedParams(url: URL): URL {
+  const folded = url.searchParams.get('ba_param')
+  if (!folded?.startsWith('[') || url.searchParams.getAll('ba_param').length !== 1) return url
+  let names: unknown
+  try {
+    names = JSON.parse(folded)
+  } catch {
+    return url
+  }
+  if (!Array.isArray(names) || !names.every((n) => typeof n === 'string')) return url
+  const unfolded = new URLSearchParams()
+  for (const [key, value] of url.searchParams) {
+    if (key === 'ba_param') for (const name of names) unfolded.append(key, name)
+    else unfolded.append(key, value)
+  }
+  url.search = unfolded.toString()
+  return url
 }
 
 /** The params of a signed query, e.g. its `client_id` and `scope`. */
