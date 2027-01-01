@@ -12,16 +12,19 @@ const RULE = "#e8e4dc" // line
 
 export const ogSize = { width: 1200, height: 630 }
 
-async function font(pkg: string, file: string) {
-  return readFile(join(process.cwd(), "node_modules/@fontsource", pkg, "files", file))
+// @fontsource/inter and @fontsource/jetbrains-mono 6 ship only woff2, so the
+// woff cuts from their 5.x releases live in lib/og-fonts (OFL, see the OFL-*.txt
+// files there).
+async function font(file: string) {
+  return readFile(join(process.cwd(), "lib/og-fonts", file))
 }
 
 export async function ogImage({ title, description, kicker }: { title: string; description: string; kicker: string }) {
   const [regular, medium, semibold, mono] = await Promise.all([
-    font("inter", "inter-latin-400-normal.woff"),
-    font("inter", "inter-latin-500-normal.woff"),
-    font("inter", "inter-latin-600-normal.woff"),
-    font("jetbrains-mono", "jetbrains-mono-latin-400-normal.woff"),
+    font("inter-latin-400-normal.woff"),
+    font("inter-latin-500-normal.woff"),
+    font("inter-latin-600-normal.woff"),
+    font("jetbrains-mono-latin-400-normal.woff"),
   ])
   return new ImageResponse(
     <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", padding: 72, background: PAPER, color: INK, fontFamily: "Inter" }}>
